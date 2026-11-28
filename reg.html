@@ -304,9 +304,9 @@ async function resetMe(){
   const b = $('rs1');
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Точно отменить? Нажмите ещё раз'; return; }
   b.textContent = 'Отменяем…';
-  let me = null; try { me = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
-  if (me && me._id && me._id !== 'ok') {
-    const ok = await save({ event: REG.event, day: me.day, cancel: me._id, user_name: '', date: new Date().toISOString(), device: device() });
+  let old = null; try { old = JSON.parse(localStorage.getItem(LS) || 'null'); } catch (e) {}
+  if (old && old._id && old._id !== 'ok') {
+    const ok = await save({ event: REG.event, day: old.day, cancel: old._id, user_name: '', date: new Date().toISOString(), device: device() });
     if (!ok) { b.textContent = 'Нет связи — нажмите ещё раз'; delete b.dataset.sure; return; }
   }
   localStorage.removeItem(LS); localStorage.removeItem(LSF); me = null; fbRender(false); delete b.dataset.sure; b.textContent = 'Ошиблись фамилией? Отменить отметку';
@@ -352,17 +352,18 @@ async function fbCheck(){
   try {
     const recs = await fbLoad();
     fbOpenNow = fbState(recs, me.day, meTest);
-    if (!localStorage.getItem(LSF) && me._id && recs.some(r => r.kind === 'feedback' && r.reg_id === me._id)) localStorage.setItem(LSF, '1');
+    const cur = me; if (!fbSent() && cur._id && recs.some(r => r.kind === 'feedback' && r.reg_id === cur._id) && me === cur) localStorage.setItem(LSF, cur._id);
     fbRender(fbOpenNow);
   } catch (e) {}
   fbTimer = setTimeout(fbCheck, 15000);
 }
+function fbSent(){ return !!me && !!me._id && localStorage.getItem(LSF) === me._id; }
 function fbRender(open){
   const b = $('fbBox');
   if (!open || !me) { b.classList.remove('on'); b.innerHTML = ''; return; }
-  b.innerHTML = localStorage.getItem(LSF) ? '<div class="fbdone">🎁 Ваш отзыв уже под ёлкой — спасибо!</div>'
+  b.innerHTML = fbSent() ? '<div class="fbdone">🎁 Ваш отзыв уже под ёлкой — спасибо!</div>'
     : '<button class="fbgo" onclick="openFb()">🎁 Оставить отзыв о дне<small>пара минут · ответы видит только тренер</small></button>';
-  if (!b.classList.contains('on')) { b.classList.add('on'); if (!localStorage.getItem(LSF) && navigator.vibrate) navigator.vibrate(120); }
+  if (!b.classList.contains('on')) { b.classList.add('on'); if (!fbSent() && navigator.vibrate) navigator.vibrate(120); }
 }
 function openFb(){
   $('fRate').innerHTML = FB_RATE.map((r, i) => `<button class="${fb.rate === i + 1 ? 'on' : ''}" onclick="fbSet('rate',${i + 1})"><i>${r[0]}</i>${r[1]}</button>`).join('');
@@ -384,7 +385,7 @@ async function sendFb(){
     rate: String(fb.rate), take: fb.take.join('; '), phrase: $('fPhrase').value.trim(), miss: $('fMiss').value.trim(), rec: fb.rec, test: meTest, date: new Date().toISOString(), device: device() });
   fbSending = false; btn.classList.remove('wait'); btn.textContent = '🎁 Повесить на ёлку';
   if (!ok) { $('err5').textContent = 'Не получилось отправить — проверьте интернет и нажмите ещё раз'; return; }
-  localStorage.setItem(LSF, '1');
+  localStorage.setItem(LSF, me._id || 'ok');
   const ph = $('fPhrase').value.trim();
   $('fbWish').textContent = ph ? 'Завтра — «' + ph.replace(/^[«"]+|[»"]+$/g, '') + '». Пусть первый же покупатель уйдёт с радостью.' : 'Пусть завтра первый же покупатель уйдёт от вас с радостью.';
   $('treeLink2').href = $('treeLink').href;
