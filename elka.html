@@ -49,12 +49,14 @@ h1{font-family:Unbounded;font-weight:800;font-size:4.6vh;line-height:1.1;margin:
 .bulbOff{fill:rgba(230,190,106,.06);stroke:#e6be6a;stroke-opacity:.45;stroke-width:1.2;stroke-dasharray:3 3}
 .tw{animation:twk 3s ease-in-out infinite}
 @keyframes twk{0%,100%{opacity:1}50%{opacity:.2}}
-.lab{font:700 19px Onest;fill:var(--cream);paint-order:stroke;stroke:#1a0a10;stroke-width:4px;stroke-linejoin:round}
+.lab{font:700 19px Onest;fill:var(--cream);paint-order:stroke;stroke:#1a0a10;stroke-width:5px;stroke-linejoin:round}
 .lit{animation:tw 2.6s ease-in-out infinite}
 @keyframes tw{50%{opacity:.78}}
 .new{animation:popb 1s cubic-bezier(.2,1.6,.4,1)}
 @keyframes popb{0%{transform:scale(0)}100%{transform:scale(1)}}
 #star{transition:filter 1s, opacity 1s}
+.garl{animation:garl 2.4s ease-in-out infinite}
+@keyframes garl{50%{opacity:.72}}
 /* список */
 .ov{position:fixed;inset:0;z-index:10;background:rgba(10,4,8,.88);display:none;align-items:center;justify-content:center}
 .ov.on{display:flex}
@@ -113,6 +115,8 @@ h1{font-family:Unbounded;font-weight:800;font-size:4.6vh;line-height:1.1;margin:
   .guest .stage{height:calc(100svh - 52px)}
   .guest .ghint{font-size:14px;text-align:center}
 }
+
+#tree{overflow:visible}
 </style>
 </head>
 <body>
@@ -153,6 +157,7 @@ const GUEST = Q.get('g') === '1', ME = Q.get('me') || '', MN = Q.get('mn') || ''
 if (GUEST) document.body.classList.add('guest');
 let day = (Q.get('d') && REG.days.some(x => x.d === Q.get('d'))) ? Q.get('d') : regDefaultDay(), recs = [], seen = new Set(), first = true, sound = false;
 $('sub').textContent = REG.title + ' · ' + REG.city;
+
 
 /* ---------- снег: настоящие снежинки (26.11) ---------- */
 (function snow(){
@@ -205,64 +210,219 @@ $('sub').textContent = REG.title + ' · ' + REG.city;
 /* ---------- ёлка ---------- */
 const NS = 'http://www.w3.org/2000/svg';
 const CX = 300, TOP = 95, BOT = 690;
-function halfW(y){ // ёлка из света — ровный треугольник (26.11)
-  return y < TOP ? 0 : 12 + (Math.min(y, BOT) - TOP) / (BOT - TOP) * 278;
-}
+function halfW(y){ return y < TOP ? 0 : 14 + (Math.min(y, BOT) - TOP) / (BOT - TOP) * 272; }
 function el(tag, attrs, parent){ const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); (parent || svg).appendChild(e); return e; }
 const svg = $('tree');
 function rnd(seed){ let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+function mix(a, b, t){ const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+const COLS = ["#e53935", "#26a69a", "#7cb342", "#fb8c00", "#f06292", "#fdd835", "#4fc3f7", "#c62828"];
+const V = {"seed": 1961, "retro": 1, "water": 1, "needles": ["#0c2a22", "#123a2e", "#1a4d3a", "#24644a", "#33805c", "#4f9c70"], "fill": ["#08201a", "#103428"], "halo": "#cfeee8", "beads": "#fffbe8", "lights": 110, "lightCol": ["#fff6d6", "#ffe08a", "#ffffff"], "deco": 22};
 function drawTree(){
   svg.innerHTML = '';
   const defs = el('defs', {});
   defs.innerHTML = `
   <radialGradient id="gGlow"><stop offset="0" stop-color="#f7e2a8" stop-opacity=".9"/><stop offset="1" stop-color="#f7e2a8" stop-opacity="0"/></radialGradient>
-  <radialGradient id="gHalo" cx=".5" cy=".62" r=".55"><stop offset="0" stop-color="#e6be6a" stop-opacity=".22"/><stop offset=".6" stop-color="#e6be6a" stop-opacity=".06"/><stop offset="1" stop-color="#e6be6a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="gLine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#e6be6a" stop-opacity=".5"/></linearGradient>
+  <radialGradient id="gHalo" cx=".5" cy=".6" r=".55"><stop offset="0" stop-color="${V.halo}" stop-opacity=".28"/><stop offset=".6" stop-color="${V.halo}" stop-opacity=".07"/><stop offset="1" stop-color="${V.halo}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="gFill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${V.fill[1]}"/><stop offset="1" stop-color="${V.fill[0]}"/></linearGradient>
+  <linearGradient id="gCap" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6a2e"/><stop offset=".5" stop-color="#f7e2a8"/><stop offset="1" stop-color="#8a6a2e"/></linearGradient>
+  <linearGradient id="gTrunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2a140a"/><stop offset=".5" stop-color="#5a3418"/><stop offset="1" stop-color="#1e0e06"/></linearGradient>
+  <linearGradient id="gStar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#c99a3e"/></linearGradient>
+  ${COLS.map((c, i) => `<radialGradient id="gb${i}" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="${mix(c, '#ffffff', .55)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${mix(c, '#000000', .55)}"/></radialGradient>`).join('')}
+  <radialGradient id="gBurst"><stop offset="0" stop-color="#fffdf0"/><stop offset=".25" stop-color="#ffe27a" stop-opacity=".95"/><stop offset=".5" stop-color="#ff8a3d" stop-opacity=".6"/><stop offset=".75" stop-color="#6fcf8a" stop-opacity=".3"/><stop offset="1" stop-color="#6fcf8a" stop-opacity="0"/></radialGradient>
+
+  <filter id="wc" x="-15%" y="-15%" width="130%" height="130%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="3" seed="3" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="18" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="1.3" result="b"/>
+    <feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="2" seed="8" result="g"/>
+    <feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.8 0 0 0 1.2" result="ga"/>
+    <feComposite in="b" in2="ga" operator="in" result="gran"/>
+    <feGaussianBlur in="d" stdDeviation="4" result="bb"/>
+    <feComposite in="d" in2="bb" operator="out" result="edge"/>
+    <feMerge><feMergeNode in="gran"/><feMergeNode in="edge"/><feMergeNode in="edge"/></feMerge>
+  </filter>
+  <filter id="wcS" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="11" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation=".6" result="b"/>
+    <feGaussianBlur in="d" stdDeviation="2.2" result="bb"/>
+    <feComposite in="d" in2="bb" operator="out" result="edge"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="edge"/></feMerge>
+  </filter>
+  <filter id="wcBlur" x="-30%" y="-30%" width="160%" height="160%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="5" result="n"/>
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="26" xChannelSelector="R" yChannelSelector="G" result="d"/>
+    <feGaussianBlur in="d" stdDeviation="7"/>
+  </filter>
   <filter id="blur"><feGaussianBlur stdDeviation="6"/></filter>
   <filter id="soft"><feGaussianBlur stdDeviation="2.5"/></filter>
   <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
-  // мягкое золотое сияние за ёлкой
-  el('ellipse', { cx: CX, cy: 420, rx: 295, ry: 370, fill: 'url(#gHalo)' });
-  const R = rnd(585), dots = el('g', { filter: 'url(#glow)' });
-  const dot = (x, y, r, o, cls) => { const d = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r, fill: R() < .18 ? '#ffffff' : '#f7e2a8', 'fill-opacity': o, class: cls || 'tw' }, dots); d.style.animationDelay = (R() * 4).toFixed(2) + 's'; d.style.animationDuration = (2.2 + R() * 2.6).toFixed(2) + 's'; };
-  // контур: две линии из плотных точек
-  for (let y = TOP + 8; y <= BOT; y += 9) { const w = halfW(y); dot(CX - w, y, 1.9, .95); dot(CX + w, y, 1.9, .95); }
-  // спираль-лента из света: перед — ярче, сзади — тусклее
-  const turns = 4.2, steps = 260;
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps, y = TOP + 20 + t * (BOT - TOP - 30), a = t * turns * Math.PI * 2, w = halfW(y) * .92;
-    const front = Math.cos(a) > 0; dot(CX + Math.sin(a) * w, y + Math.cos(a) * 6, front ? 2.1 : 1.2, front ? .95 : .3);
+  el('ellipse', { cx: CX, cy: 430, rx: 300, ry: 380, fill: 'url(#gHalo)' });
+  const R = rnd(V.seed || 585);
+
+  // большая звезда-вспышка над ёлкой
+  if (V.retro) {
+    const bx = CX, by = TOP - 70, bg = el('g', { transform: `translate(${bx} ${by})` });
+    el('circle', { r: 95, fill: 'url(#gBurst)' }, bg);
+    const n = 44, rs = matchMedia('(orientation:portrait)').matches ? .3 : 1; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + R() * .08, l = (70 + R() * 150 * (i % 2 ? .6 : 1)) * rs; el('line', { x1: 0, y1: 0, x2: (Math.cos(a) * l).toFixed(1), y2: (Math.sin(a) * l).toFixed(1), stroke: '#fff6d6', 'stroke-width': (0.8 + R() * 1.6).toFixed(2), 'stroke-opacity': (.55 + R() * .4).toFixed(2), 'stroke-linecap': 'round' }, bg); }
+    el('circle', { r: 16, fill: '#fffdf0' }, bg);
   }
-  // россыпь искр внутри силуэта
-  for (let i = 0; i < 170; i++) { const y = TOP + 25 + Math.pow(R(), .8) * (BOT - TOP - 25), w = halfW(y) - 8; dot(CX + (R() * 2 - 1) * w, y, R() * 1.3 + .5, .25 + R() * .5); }
-  // основание: светящаяся линия и отражение
-  el('ellipse', { cx: CX, cy: BOT + 18, rx: 300, ry: 22, fill: '#e6be6a', opacity: .16, filter: 'url(#blur)' });
-  for (let x = -270; x <= 270; x += 10) dot(CX + x, BOT + 16 + Math.abs(x) * -.018, 1.6, .8 - Math.abs(x) / 450);
-  // гирлянды — тонкие золотые нити, на них загораются огоньки участников
+  // ствол и юбка
+  el('rect', { x: CX - 18, y: BOT - 20, width: 36, height: 60, rx: 4, fill: V.water ? '#6b4a32' : 'url(#gTrunk)', filter: V.water ? 'url(#wc)' : '' });
+  if (V.skirt) { el('ellipse', { cx: CX, cy: BOT + 46, rx: 150, ry: 20, fill: V.skirt, opacity: .9 }); el('ellipse', { cx: CX, cy: BOT + 42, rx: 150, ry: 16, fill: 'none', stroke: '#e6be6a', 'stroke-opacity': .5, 'stroke-dasharray': '1 6', 'stroke-linecap': 'round', 'stroke-width': 3 }); }
+  else el('ellipse', { cx: CX, cy: BOT + 44, rx: 260, ry: 18, fill: V.halo, opacity: .14, filter: 'url(#blur)' });
+  // ярусы: снизу вверх (верхний ложится на нижний)
+  const T = 9, step = (BOT - TOP) / T, tiers = [];
+  for (let i = 0; i < T; i++) { const yB = TOP + (i + 1) * step + (i === T - 1 ? 8 : 0), yT = i === 0 ? TOP - 14 : yB - step * 2.05; tiers.push({ i, yB, yT, W: halfW(yB) + 12 }); }
+  const edge = (t, x) => { const u = (x - CX) / t.W; return t.yB + 14 * Math.cos(u * Math.PI / 2) - 4; };
+  if (V.water) waterTree(tiers, edge, R); else for (let ti = T - 1; ti >= 0; ti--) {
+    const t = tiers[ti], g = el('g', {});
+    // силуэт яруса с «лапами» по краю
+    const m = 6 + ti * 2, pts = [];
+    for (let k = 0; k <= m; k++) { const x = CX + t.W - (2 * t.W) * k / m; pts.push([x, edge(t, x) + (k % 2 ? -9 : 7)]); }
+    let d = `M${CX} ${t.yT} Q${CX + t.W * .35} ${t.yT + (t.yB - t.yT) * .55} ${pts[0][0]} ${pts[0][1]}`;
+    pts.slice(1).forEach(p => d += ` L${p[0].toFixed(1)} ${p[1].toFixed(1)}`);
+    d += ` Q${CX - t.W * .35} ${t.yT + (t.yB - t.yT) * .55} ${CX} ${t.yT}Z`;
+    el('path', { d, fill: 'url(#gFill)' }, g);
+    // хвоя: веточки с иголками, светлее к краю яруса и слева
+    const P = V.needles.map(() => ''), S = [''];
+    const sc = .75 + ti / T * .55, N = Math.round(t.W * (t.yB - t.yT) / 34);
+    for (let n = 0; n < N; n++) {
+      const v = Math.pow(R(), .6), y = t.yT + 6 + v * (t.yB - t.yT), hw = t.W * Math.pow(Math.max(0, (y - t.yT) / (t.yB - t.yT)), .85);
+      const x = CX + (R() * 2 - 1) * hw * .98; if (y > edge(t, x) + 3) continue;
+      const side = x < CX ? -1 : 1, rel = Math.abs(x - CX) / t.W;
+      let s = .15 + v * .55 + rel * .25 + (R() - .5) * .35 - side * .08;
+      const si = Math.max(0, Math.min(P.length - 1, Math.floor(s * P.length)));
+      const a = (18 + R() * 26) * Math.PI / 180, dx = side * Math.cos(a), dy = Math.sin(a), L = (8 + R() * 9) * sc;
+      let p = `M${x.toFixed(1)} ${y.toFixed(1)}l${(dx * L).toFixed(1)} ${(dy * L).toFixed(1)}`;
+      for (let j = 1; j <= 4; j++) {
+        const bx = x + dx * L * j / 5, by = y + dy * L * j / 5, nl = (4 + R() * 3) * sc;
+        for (const sg of [-1, 1]) { const na = Math.atan2(dy, dx) + sg * .75; p += `M${bx.toFixed(1)} ${by.toFixed(1)}l${(Math.cos(na) * nl).toFixed(1)} ${(Math.sin(na) * nl).toFixed(1)}`; }
+      }
+      P[si] += p;
+      if (V.snow && si >= P.length - 3 && R() < .4) S[0] += `M${(x + dx * L * .25).toFixed(1)} ${(y - 1.2).toFixed(1)}l${(dx * L * .45).toFixed(1)} ${(dy * L * .45 - .5).toFixed(1)}`;
+    }
+    P.forEach((p, k) => el('path', { d: p, stroke: V.needles[k], 'stroke-width': 1.35, 'stroke-linecap': 'round', fill: 'none' }, g));
+    if (V.snow) { el('path', { d: S[0], stroke: '#cfe0f0', 'stroke-width': 4.2, 'stroke-linecap': 'round', fill: 'none', opacity: .55 }, g); el('path', { d: S[0], stroke: '#ffffff', 'stroke-width': 2.4, 'stroke-linecap': 'round', fill: 'none', opacity: .9 }, g); }
+  }
+  const dots = el('g', { filter: 'url(#glow)' });
+  const dot = (x, y, r, o, c) => { const e = el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r, fill: c, 'fill-opacity': o, class: 'tw' }, dots); e.style.animationDelay = (R() * 4).toFixed(2) + 's'; e.style.animationDuration = (2 + R() * 2.6).toFixed(2) + 's'; };
+  // гирлянды: бусы или лента — на них висят шары участников
   wires = [];
   GARL.forEach(g => {
-    const p = []; for (let t = 0; t <= 1.0001; t += .05) p.push(gpt(g, t));
-    el('path', { d: 'M' + p.map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' L'), stroke: '#e6be6a', 'stroke-opacity': .28, 'stroke-width': 1, 'stroke-dasharray': '2 5', fill: 'none' });
+    const p = []; for (let t = 0; t <= 1.0001; t += .04) p.push(gpt(g, t));
+    const d = 'M' + p.map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)).join(' L');
+    if (V.ribbon) { el('path', { d, stroke: '#7a5a20', 'stroke-width': 9, fill: 'none', 'stroke-linecap': 'round', opacity: .9 }); el('path', { d, stroke: '#e6be6a', 'stroke-width': 6, fill: 'none', 'stroke-linecap': 'round' }); el('path', { d, stroke: '#fff6d8', 'stroke-width': 1.4, fill: 'none', opacity: .7, transform: 'translate(0 -1.5)' }); }
+    else {
+      el('path', { d, stroke: '#7a5a20', 'stroke-width': 1.2, fill: 'none', opacity: .7, filter: 'url(#wcS)' });
+      const gl = el('g', { class: 'garl' });
+      el('path', { d, stroke: '#ffcf6b', 'stroke-width': 16, 'stroke-dasharray': '0 14', 'stroke-linecap': 'round', fill: 'none', opacity: .4, filter: 'url(#blur)' }, gl);
+      el('path', { d, stroke: '#ffe08a', 'stroke-width': 8.5, 'stroke-dasharray': '0 28', 'stroke-linecap': 'round', fill: 'none', filter: 'url(#glow)' }, gl);
+      el('path', { d, stroke: '#fff8e6', 'stroke-width': 8.5, 'stroke-dasharray': '0 28', 'stroke-dashoffset': -14, 'stroke-linecap': 'round', fill: 'none', filter: 'url(#glow)' }, gl);
+      el('path', { d, stroke: '#ffffff', 'stroke-width': 3.6, 'stroke-dasharray': '0 14', 'stroke-linecap': 'round', fill: 'none' }, gl);
+    }
   });
-  // звезда из линий
-  const st = el('g', { id: 'star', transform: `translate(${CX} ${TOP - 28})` });
-  el('circle', { r: 60, fill: 'url(#gGlow)', id: 'starGlow', opacity: .35 }, st);
-  const sp = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 13 : 34, a = -Math.PI / 2 + i * Math.PI / 5; sp.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1)); }
-  el('polygon', { points: sp.join(' '), fill: 'rgba(230,190,106,.12)', stroke: '#f7e2a8', 'stroke-width': 2, 'stroke-linejoin': 'round', id: 'starP', filter: 'url(#glow)' }, st);
-  for (let i = 0; i < 4; i++) el('line', { x1: 0, y1: -46, x2: 0, y2: -56, stroke: '#f7e2a8', 'stroke-width': 1.5, 'stroke-linecap': 'round', opacity: .7, transform: `rotate(${i * 90 + 45})` }, st);
+  // огоньки-гирлянда по всей ёлке
+  for (let i = 0; i < V.lights; i++) { const y = TOP + 30 + Math.pow(R(), .75) * (BOT - TOP - 40), w = halfW(y) - 6; dot(CX + (R() * 2 - 1) * w, y, 2.4 + R() * 2.2, 1, V.lightCol[Math.floor(R() * V.lightCol.length)]); }
+  // мелкие шары-украшения (не на местах участников)
+  const busy = slots(9), deco = el('g', {});
+  let placed = 0, tries = 0;
+  while (placed < V.deco && tries++ < 600) {
+    const y = TOP + 60 + R() * (BOT - TOP - 70), w = halfW(y) - 16, x = CX + (R() * 2 - 1) * w;
+    if (busy.some(b => Math.hypot(b.x - x, b.y + 10 - y) < 58)) continue; busy.push({ x, y: y - 10 });
+    const ci = Math.floor(R() * COLS.length), r = 6 + R() * 3;
+    if (V.bows && placed % 3 === 0) bow(deco, x, y, .55 + R() * .2); else if (V.canes && placed % 3 === 1) cane(deco, x, y); else { el('circle', { cx: x, cy: y, r, fill: COLS[ci], opacity: .9, filter: 'url(#wcS)' }, deco); el('circle', { cx: x - r * .35, cy: y - r * .4, r: r * .3, fill: '#fffdf4', opacity: .85 }, deco); }
+    placed++;
+  }
+  if (V.bows) bow(deco, CX, TOP + 26, 1.05);
+  if (V.gifts) gifts();
+  // звезда
+  const st = el('g', { id: 'star', transform: `translate(${CX} ${TOP - 30})` });
+  el('circle', { r: 66, fill: 'url(#gGlow)', id: 'starGlow', opacity: .45 }, st);
+  const sp = []; for (let i = 0; i < 10; i++) { const r = i % 2 ? 14 : 36, a = -Math.PI / 2 + i * Math.PI / 5; sp.push((r * Math.cos(a)).toFixed(1) + ',' + (r * Math.sin(a)).toFixed(1)); }
+  el('polygon', { points: sp.join(' '), fill: STAR_DIM, stroke: '#f7e2a8', 'stroke-width': 2, 'stroke-linejoin': 'round', id: 'starP', filter: V.water ? 'url(#wcS)' : 'url(#glow)' }, st);
   layer = el('g', {});
 }
+const STAR_DIM = '#9a7634';
+function bow(g, x, y, s){
+  const b = el('g', { transform: `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(2)})` }, g);
+  el('path', { d: 'M0 0 C-10 -16 -30 -14 -26 0 C-24 10 -10 6 0 0Z M0 0 C10 -16 30 -14 26 0 C24 10 10 6 0 0Z', fill: '#b3122e', stroke: '#6e0a1c', 'stroke-width': 1.5 }, b);
+  el('path', { d: 'M-3 2 L-14 30 L-8 26 L-4 31 L0 4Z M3 2 L14 30 L8 26 L4 31 L0 4Z', fill: '#9a0f27' }, b);
+  el('path', { d: 'M-22 -4 C-16 -10 -8 -6 -3 -1', stroke: '#ff6b81', 'stroke-width': 1.6, fill: 'none', opacity: .7 }, b);
+  el('circle', { r: 5, fill: '#d61f3f', stroke: '#6e0a1c', 'stroke-width': 1.2 }, b);
+}
+function cane(g, x, y){
+  const d = `M${x + 5} ${y + 16} L${x + 5} ${y - 4} Q${x + 5} ${y - 13} ${x - 2} ${y - 13} Q${x - 8} ${y - 13} ${x - 8} ${y - 6}`;
+  el('path', { d, stroke: '#fff', 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round' }, g);
+  el('path', { d, stroke: '#d61f3f', 'stroke-width': 5, fill: 'none', 'stroke-dasharray': '3 4' }, g);
+}
+function gifts(){
+  [[-205, 0, 62, 46, '#b3122e', '#e6be6a'], [-148, 0, 50, 34, '#e6be6a', '#b3122e'], [160, 0, 58, 42, '#1f6b46', '#e6be6a'], [214, 0, 44, 32, '#f4efe6', '#b3122e']].forEach(([dx, h0, w, h, c, r]) => {
+    const x = CX + dx - w / 2, y = BOT + 66 - h, g = el('g', {});
+    el('rect', { x, y, width: w, height: h, rx: 3, fill: c }, g);
+    el('rect', { x, y, width: w, height: h, rx: 3, fill: 'url(#gHalo)' }, g);
+    el('rect', { x: x - 3, y: y - 8, width: w + 6, height: 10, rx: 2, fill: mix(c, '#ffffff', .15) }, g);
+    el('rect', { x: x + w / 2 - 4, y: y - 8, width: 8, height: h + 8, fill: r }, g);
+    el('path', { d: `M${x + w / 2} ${y - 8} c-14 -14 -24 -2 -12 2 Z M${x + w / 2} ${y - 8} c14 -14 24 -2 12 2 Z`, fill: r }, g);
+  });
+}
+
+// акварельная ёлка: прозрачные заливки слоями, тёмные края, мазки кистью
+function waterTree(tiers, edge, R){
+  const T = tiers.length, G = el('g', {});
+  // мягкая подкладка — «мокрая» заливка под всей ёлкой
+  el('path', { d: `M${CX} ${TOP - 10} L${CX + 300} ${BOT + 20} L${CX - 300} ${BOT + 20}Z`, fill: '#2f7a5c', opacity: .28, filter: 'url(#wcBlur)' }, G);
+  const greens = ['#2e7d5b', '#3d8f5e', '#28695e', '#4a9a62', '#2f7f6c', '#367a4e'];
+  for (let ti = T - 1; ti >= 0; ti--) {
+    const t = tiers[ti], m = 5 + ti, pts = [];
+    for (let k = 0; k <= m; k++) { const x = CX + t.W - (2 * t.W) * k / m + (R() - .5) * 8; pts.push([x, edge(t, x) + (k % 2 ? -12 : 8) + (R() - .5) * 6]); }
+    let d = `M${CX + (R() - .5) * 4} ${t.yT} Q${CX + t.W * .3} ${t.yT + (t.yB - t.yT) * .5} ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    for (let k = 1; k < pts.length; k++) { const a = pts[k - 1], b = pts[k]; d += ` Q${((a[0] + b[0]) / 2).toFixed(1)} ${(Math.max(a[1], b[1]) + 6).toFixed(1)} ${b[0].toFixed(1)} ${b[1].toFixed(1)}`; }
+    d += ` Q${CX - t.W * .3} ${t.yT + (t.yB - t.yT) * .5} ${CX} ${t.yT}Z`;
+    const id = 'tc' + ti, cp = el('clipPath', { id }, G); el('path', { d }, cp);
+    const g = el('g', {}, G);
+    // 0 — непрозрачная подложка, чтобы небо не просвечивало
+    el('path', { d, fill: '#1d5643', filter: 'url(#wc)' }, g);
+    // 1 — основная заливка
+    el('path', { d, fill: greens[ti % greens.length], opacity: .8, filter: 'url(#wc)' }, g);
+    el('path', { d, fill: greens[(ti + 3) % greens.length], opacity: .25, filter: 'url(#wc)', transform: `translate(${((R() - .5) * 8).toFixed(1)} ${(-2 - R() * 3).toFixed(1)})` }, g);
+    const inner = el('g', { 'clip-path': `url(#${id})` }, g);
+    // 2 — тень под верхним ярусом (верх яруса темнее)
+    el('ellipse', { cx: CX + (R() - .5) * 20, cy: t.yT + (t.yB - t.yT) * .3, rx: t.W * .8, ry: (t.yB - t.yT) * .35, fill: '#123a33', opacity: .5, filter: 'url(#wcBlur)' }, inner);
+    // 3 — прохладный синий подтёк слева, тёплый жёлто-зелёный справа-снизу
+    el('ellipse', { cx: CX - t.W * .45, cy: t.yB - 10, rx: t.W * .35, ry: 22, fill: '#2a6f8a', opacity: .35, filter: 'url(#wcBlur)' }, inner);
+    el('ellipse', { cx: CX + t.W * .35, cy: t.yB - 6, rx: t.W * .4, ry: 18, fill: '#9cc96b', opacity: .35, filter: 'url(#wcBlur)' }, inner);
+    // 4 — мазки кистью: веточки от ствола к краю
+    let sk = '';
+    const nS = 6 + ti * 2;
+    for (let s = 0; s < nS; s++) {
+      const side = s % 2 ? 1 : -1, y0 = t.yT + (t.yB - t.yT) * (.35 + R() * .5), x0 = CX + side * (4 + R() * 10), len = t.W * (.55 + R() * .45);
+      const x1 = x0 + side * len, y1 = y0 + len * (.28 + R() * .15);
+      sk += `M${x0.toFixed(1)} ${y0.toFixed(1)} Q${(x0 + side * len * .55).toFixed(1)} ${(y0 + len * .05).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+    }
+    el('path', { d: sk, stroke: '#0f3a2c', 'stroke-width': 1.8, 'stroke-linecap': 'round', fill: 'none', opacity: .28, filter: 'url(#wcS)' }, inner);
+    // светлые мазки у кончиков лап — разной длины и толщины
+    for (const [col, w, op, k] of [['#b5dd8f', 4.5, .32, .8], ['#7fbf7a', 2.6, .4, 1.2], ['#d8efb0', 2, .35, .5]]) {
+      let hl = '';
+      for (let s = 0; s < Math.round(nS * k); s++) { const x = CX + (R() * 2 - 1) * t.W * .92, y = edge(t, x) - 4 - Math.pow(R(), 1.6) * (t.yB - t.yT) * .55, sd = x < CX ? -1 : 1, L = 4 + R() * 14; hl += `M${x.toFixed(1)} ${y.toFixed(1)} q${(sd * L * .5).toFixed(1)} ${(-1 - R() * 2).toFixed(1)} ${(sd * L).toFixed(1)} ${(L * (.25 + R() * .3)).toFixed(1)}`; }
+      el('path', { d: hl, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round', fill: 'none', opacity: op, filter: 'url(#wcS)' }, inner);
+    }
+    // пятно, где вода растеклась
+    if (R() < .6) el('circle', { cx: CX + (R() * 2 - 1) * t.W * .5, cy: t.yT + (t.yB - t.yT) * (.4 + R() * .4), r: 14 + R() * 22, fill: R() < .5 ? '#5aa37a' : '#1e5a4e', opacity: .35, filter: 'url(#wcBlur)' }, inner);
+    // 5 — пигмент собрался по нижнему краю
+    el('path', { d, fill: 'none', stroke: '#0e3328', 'stroke-width': 2.2, opacity: .35, filter: 'url(#wcS)' }, g);
+  }
+}
 let wires = [], layer;
-const SC = () => matchMedia('(orientation:portrait)').matches ? 1.3 : 1;
+const SC = () => matchMedia('(orientation:portrait)').matches ? 1.25 : 1;
 addEventListener('resize', () => { lastKey = ''; render(); });
 // гирлянды: базовая высота y, провис, наклон
-const GARL = [ { y: 175, sag: 26, k: -14 }, { y: 300, sag: 34, k: 18 }, { y: 430, sag: 40, k: -20 }, { y: 560, sag: 46, k: 22 }, { y: 655, sag: 22, k: -12 } ];
+const GARL = [ { y: 185, sag: 24, k: -12 }, { y: 305, sag: 32, k: 16 }, { y: 430, sag: 38, k: -18 }, { y: 555, sag: 42, k: 20 }, { y: 650, sag: 20, k: -10 } ];
 function gpt(g, t){
-  const y0 = g.y + g.k * (t - .5) * 2, w = halfW(y0) - 14;
+  const y0 = g.y + g.k * (t - .5) * 2, w = halfW(y0) - 16;
   return { x: CX + (t - .5) * 2 * w, y: y0 + g.sag * Math.sin(Math.PI * t) };
 }
 function slots(n){
-  // равномерно раскладываем n огоньков по гирляндам (больше — на нижних)
   const weights = GARL.map(g => halfW(g.y)); const tot = weights.reduce((a, b) => a + b, 0);
   let cnt = weights.map(w => Math.max(1, Math.round(n * w / tot)));
   let diff = n - cnt.reduce((a, b) => a + b, 0), i = cnt.length - 2;
@@ -271,7 +431,22 @@ function slots(n){
   GARL.forEach((g, gi) => { const c = cnt[gi]; for (let k = 0; k < c; k++) { const t = (k + .5) / c * .86 + .07; out.push(Object.assign(gpt(g, t), { row: gi })); } });
   return out;
 }
-const COLS = ['#ff4d6d', '#ffd166', '#f7e2a8', '#7ee3ff', '#ff8fab', '#b8f2a6', '#ffffff', '#ffb347'];
+
+function ball(g, i){
+  const c = COLS[i % COLS.length];
+  el('circle', { r: 30, fill: c, opacity: .25, filter: 'url(#blur)' }, g);
+  el('path', { d: 'M0 -32 L0 -21', stroke: '#fff6d6', 'stroke-width': 1.3, filter: 'url(#wcS)' }, g);
+  el('rect', { x: -5, y: -23, width: 10, height: 7, rx: 2, fill: '#d9b45a', filter: 'url(#wcS)' }, g);
+  el('circle', { r: 17, fill: c, opacity: .9, filter: 'url(#wcS)' }, g);
+  el('circle', { cx: 4, cy: 5, r: 12, fill: mix(c, '#000000', .45), opacity: .45, filter: 'url(#wcBlur)' }, g);
+  el('ellipse', { cx: -6, cy: -7, rx: 5, ry: 3.6, fill: '#fffdf4', opacity: .9, transform: 'rotate(-35 -6 -7)', filter: 'url(#wcS)' }, g);
+}
+function ballOff(g){
+  el('line', { x1: 0, y1: -28, x2: 0, y2: -19, stroke: '#e6be6a', 'stroke-opacity': .5, 'stroke-width': 1 }, g);
+  el('rect', { x: -4.5, y: -21, width: 9, height: 6, rx: 1.5, fill: 'none', stroke: '#e6be6a', 'stroke-opacity': .55 }, g);
+  el('circle', { r: 15, fill: 'rgba(10,4,8,.45)', stroke: '#f7e2a8', 'stroke-width': 1.8, 'stroke-dasharray': '4 3.5', 'stroke-opacity': .95 }, g);
+  el('text', { y: 5, 'text-anchor': 'middle', fill: '#f7e2a8', 'font-size': 14, 'font-weight': 700, opacity: .9 }, g).textContent = '?';
+}
 
 /* ---------- данные ---------- */
 function listFor(d){ return REG.people.filter(p => p.d === d); }
@@ -335,18 +510,16 @@ function render(){
       const c = COLS[i % COLS.length];
       const inner = el('g', { class: 'lit' + (!first && !seen.has(o.a.key) ? ' new' : '') }, g);
       inner.style.animationDelay = (i % 5) * .45 + 's';
-      el('circle', { r: 34, fill: c, opacity: .4, filter: 'url(#blur)' }, inner);
-      el('circle', { r: 11, fill: c, stroke: '#fff', 'stroke-opacity': .85, 'stroke-width': 1.5 }, inner);
-      el('circle', { r: 4.5, fill: '#fff', opacity: .9 }, inner);
+      ball(inner, i);
       const isMe = GUEST && ((ME && o.a.ids.includes(ME)) || (MN && norm(o.a.user_name) === norm(MN)));
-      if (isMe) el('circle', { r: 22, class: 'meRing' }, inner);
+      if (isMe) el('circle', { r: 25, class: 'meRing' }, inner);
       const sur = o.a.user_name.split(' ')[0];
-      const t = el('text', { class: 'lab' + (isMe ? ' labMe' : ''), y: 38, 'text-anchor': 'middle' }, inner); t.textContent = isMe ? sur + ' · вы' : sur;
+      const t = el('text', { class: 'lab' + (isMe ? ' labMe' : ''), y: 46, 'text-anchor': 'middle' }, inner); t.textContent = isMe ? sur + ' · вы' : sur;
       const who = o.a; inner.addEventListener('click', () => info(who));
       if (!first && !seen.has(o.a.key)) { announce(o.a); chime(); }
       seen.add(o.a.key);
     } else {
-      el('circle', { r: 9, class: 'bulbOff' }, g);
+      ballOff(g);
     }
   });
   const wait = list.filter(p => !arr.some(a => a.pid === p.id)).length;
@@ -354,7 +527,7 @@ function render(){
   $('cntTxt').innerHTML = plural(lit, 'огонёк горит', 'огонька горят', 'огоньков горит') + (wait ? '<br>ждём ещё ' + wait : '');
   const all = list.length > 0 && list.every(p => arr.some(a => a.pid === p.id));
   $('allin').classList.toggle('on', all);
-  $('starP').setAttribute('fill', all ? '#ffd166' : 'rgba(230,190,106,.12)');
+  $('starP').setAttribute('fill', all ? '#ffd166' : STAR_DIM);
   $('starGlow').setAttribute('opacity', all ? 1 : .35);
   if (first) { // при первом открытии — последние в ленту, без вспышек
     $('feed').innerHTML = ''; arr.slice(-4).forEach(a => feedAdd(a));
