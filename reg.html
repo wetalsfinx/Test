@@ -203,19 +203,49 @@ let day = regDefaultDay(), store = null, pick = null, sending = false;
   }
 })();
 
-/* ---------- снег ---------- */
+/* ---------- снег: настоящие снежинки (как на ёлке, 28.11) ---------- */
 (function snow(){
-  const c = $('snow'), x = c.getContext('2d'); let W, H, f = [];
-  function rs(){ W = c.width = innerWidth * devicePixelRatio; H = c.height = innerHeight * devicePixelRatio; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px'; }
+  const c = $('snow'), x = c.getContext('2d'); let W, H, f = [], dpr = Math.min(devicePixelRatio || 1, 2);
+  function rs(){ W = innerWidth; H = innerHeight; c.width = W * dpr; c.height = H * dpr; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0); }
   rs(); addEventListener('resize', rs);
-  for (let i = 0; i < 70; i++) f.push({ x: Math.random(), y: Math.random(), r: Math.random() * 2.2 + .6, s: Math.random() * .0012 + .0005, w: Math.random() * 6.28 });
+  // заготовки снежинок: шесть лучей с веточками, разные узоры
+  function sprite(sz, kind){
+    const o = document.createElement('canvas'), r = sz / 2; o.width = o.height = sz * dpr; const g = o.getContext('2d');
+    g.scale(dpr, dpr); g.translate(r, r); g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = Math.max(1, sz / 22);
+    g.shadowColor = 'rgba(255,255,255,.8)'; g.shadowBlur = sz / 8;
+    const L = r * .86;
+    for (let i = 0; i < 6; i++) {
+      g.save(); g.rotate(i * Math.PI / 3);
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -L);
+      const br = kind === 0 ? [[.45, .32], [.7, .22]] : kind === 1 ? [[.35, .4], [.6, .3], [.82, .16]] : [[.55, .42]];
+      for (const [t, w] of br) { g.moveTo(0, -L * t); g.lineTo(-L * w, -L * (t + w * .9)); g.moveTo(0, -L * t); g.lineTo(L * w, -L * (t + w * .9)); }
+      if (kind === 2) { g.moveTo(-L * .14, -L * .9); g.lineTo(0, -L); g.lineTo(L * .14, -L * .9); }
+      g.stroke(); g.restore();
+    }
+    g.beginPath(); g.arc(0, 0, sz / 14, 0, 6.28); g.fillStyle = '#fff'; g.fill();
+    return o;
+  }
+  const SPR = [];
+  for (const sz of [18, 26, 36, 48]) for (let k = 0; k < 3; k++) SPR.push({ c: sprite(sz, k), sz });
+  const N = innerWidth < 700 ? 26 : 44; // на регистрации чуть реже, чтобы не мешали читать
+  for (let i = 0; i < N; i++) {
+    const big = Math.random();
+    const s = SPR[(big < .5 ? 0 : big < .8 ? 3 : big < .95 ? 6 : 9) + (i % 3)];
+    f.push({ x: Math.random(), y: Math.random(), s, sp: .00045 + Math.random() * .0007 + s.sz / 48 * .0004, w: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .012, a: .35 + Math.random() * .4 });
+  }
+  const dust = []; for (let i = 0; i < 90; i++) dust.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + .4, s: Math.random() * .0008 + .0003, w: Math.random() * 6.28 });
   (function loop(){
     x.clearRect(0, 0, W, H);
-    for (const p of f) {
+    for (const p of dust) {
       p.y += p.s; p.w += .01; if (p.y > 1.02) { p.y = -.02; p.x = Math.random(); }
-      const px = (p.x + Math.sin(p.w) * .01) * W, py = p.y * H;
-      x.beginPath(); x.arc(px, py, p.r * devicePixelRatio, 0, 6.28);
-      x.fillStyle = p.r > 2 ? 'rgba(247,226,168,.75)' : 'rgba(255,255,255,.6)'; x.fill();
+      x.beginPath(); x.arc((p.x + Math.sin(p.w) * .01) * W, p.y * H, p.r, 0, 6.28); x.fillStyle = 'rgba(255,255,255,.45)'; x.fill();
+    }
+    for (const p of f) {
+      p.y += p.sp; p.w += .006; p.rot += p.vr;
+      if (p.y > 1.06) { p.y = -.06; p.x = Math.random(); }
+      const sz = p.s.sz; x.save(); x.globalAlpha = p.a;
+      x.translate((p.x + Math.sin(p.w) * .02) * W, p.y * H); x.rotate(p.rot);
+      x.drawImage(p.s.c, -sz / 2, -sz / 2, sz, sz); x.restore();
     }
     requestAnimationFrame(loop);
   })();
