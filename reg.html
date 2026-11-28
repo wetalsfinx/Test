@@ -363,15 +363,28 @@ const FB_TAKE = REG.fbTake || ['Приветствие и встреча', 'Вы
 const FB_RATE = [['😕', 'слабо'], ['🙂', 'так себе'], ['😊', 'хорошо'], ['😃', 'отлично'], ['🤩', 'огонь!']];
 let me = null, meTest = false, fbOpenNow = false, fb = { rate: 0, take: [], rec: '' }, fbTimer = null, fbSending = false;
 function localDay(iso){ const t = new Date(iso), p = n => String(n).padStart(2, '0'); return isNaN(t) ? '' : t.getFullYear() + '-' + p(t.getMonth() + 1) + '-' + p(t.getDate()); }
-async function fbLoad(){
-  let all = [], tok = '';
-  do {
-    const r = await fetch(REG_DB.BASE + '?pageSize=300&key=' + REG_DB.KEY + (tok ? '&pageToken=' + tok : ''), { cache: 'no-store' });
-    const j = await r.json(); (j.documents || []).forEach(d => { const o = {}; for (const k in d.fields) { const v = d.fields[k]; o[k] = v.stringValue ?? v.booleanValue ?? ''; } o._id = d.name.split('/').pop(); all.push(o); });
-    tok = j.nextPageToken || '';
-  } while (tok);
-  return all;
+
+/* ---------- экономия чтений базы (28.11): сначала считаем записи дня (1 чтение), читаем их, только если число изменилось ---------- */
+const DBQ = REG_DB.BASE.replace(/\/items$/, '');
+function dayWhere(d){ return { compositeFilter: { op: 'AND', filters: [
+  { fieldFilter: { field: { fieldPath: 'event' }, op: 'EQUAL', value: { stringValue: REG.event } } },
+  { fieldFilter: { field: { fieldPath: 'day' }, op: 'EQUAL', value: { stringValue: d } } } ] } }; }
+async function dbPost(url, body){
+  const r = await fetch(url + '?key=' + REG_DB.KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  if (!r.ok) { const e = new Error('db ' + r.status); e.status = r.status; throw e; }
+  return r.json();
 }
+async function dbCount(d){
+  const j = await dbPost(DBQ + ':runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'items' }], where: dayWhere(d) }, aggregations: [{ alias: 'n', count: {} }] } });
+  const f = (j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n) || {};
+  return +(f.integerValue || 0);
+}
+async function dbDay(d){
+  const j = await dbPost(DBQ + ':runQuery', { structuredQuery: { from: [{ collectionId: 'items' }], where: dayWhere(d) } });
+  return j.filter(x => x.document).map(x => { const o = {}; const fs = x.document.fields || {}; for (const k in fs) { const v = fs[k]; o[k] = v.stringValue ?? v.booleanValue ?? v.integerValue ?? ''; } o._id = x.document.name.split('/').pop(); return o; });
+}
+
+let fbN = -1, fbNKey = '', fbRecs = [];
 function fbState(recs, d, test){ // последняя команда тренера за день: открыть / закрыть
   const cmd = recs.filter(r => (r.kind === 'fb_open' || r.kind === 'fb_close') && r.event === REG.event && r.day === d && (test ? true : (!r.test && localDay(r.date) >= d))).sort((a, b) => a.date < b.date ? -1 : 1).pop();
   return !!cmd && cmd.kind === 'fb_open';
@@ -379,14 +392,19 @@ function fbState(recs, d, test){ // последняя команда трене
 async function fbCheck(){
   clearTimeout(fbTimer);
   if (!me) return;
-  try {
-    const recs = await fbLoad();
-    fbOpenNow = fbState(recs, me.day, meTest);
-    const cur = me; if (!fbSent() && cur._id && recs.some(r => r.kind === 'feedback' && r.reg_id === cur._id) && me === cur) localStorage.setItem(LSF, cur._id);
-    fbRender(fbOpenNow);
-  } catch (e) {}
-  fbTimer = setTimeout(fbCheck, 15000);
+  let wait = 15000;
+  if (!document.hidden) try {
+    const cur = me, key = cur.day + '|' + (cur._id || ''), n = await dbCount(cur.day);
+    if (n !== fbN || key !== fbNKey) { fbRecs = await dbDay(cur.day); fbN = n; fbNKey = key; }
+    if (me === cur) {
+      fbOpenNow = fbState(fbRecs, cur.day, meTest);
+      if (!fbSent() && cur._id && fbRecs.some(r => r.kind === 'feedback' && r.reg_id === cur._id)) localStorage.setItem(LSF, cur._id);
+      fbRender(fbOpenNow);
+    }
+  } catch (e) { if (e.status === 429) wait = 30000; }
+  fbTimer = setTimeout(fbCheck, wait);
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me) fbCheck(); });
 function fbSent(){ return !!me && !!me._id && localStorage.getItem(LSF) === me._id; }
 function fbRender(open){
   const b = $('fbBox');

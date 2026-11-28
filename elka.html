@@ -77,6 +77,7 @@ h1{font-family:Unbounded;font-weight:800;font-size:4.6vh;line-height:1.1;margin:
 
 /* телефон вертикально: ёлка — главная, QR — по кнопке */
 .qrbtn,.qrov{display:none}
+.qrbtn{position:relative;z-index:3} /* поверх фона с кремлём и снега (28.11) */
 @media (orientation:portrait){
   .stage{display:flex;flex-direction:column;height:calc(100svh - 118px);padding:12px 12px 0;gap:4px}
   .right{order:1;gap:6px;flex:none}
@@ -130,11 +131,6 @@ h1{font-family:Unbounded;font-weight:800;font-size:4.6vh;line-height:1.1;margin:
 @media (orientation:portrait){#cityL{display:none}#cityP{display:block}}
 .ripple path{animation:rip 3.2s ease-in-out infinite;opacity:.25}.ripple path:nth-child(odd){animation-delay:-1.6s}
 @keyframes rip{50%{opacity:.05;transform:translateX(6px)}}
-.fw{transform-box:fill-box;transform-origin:center;animation:fw 1.9s ease-out forwards}
-@keyframes fw{0%{transform:scale(.1);opacity:1}70%{opacity:.9}100%{transform:scale(1);opacity:0}}
-#fw{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#fw .fw{animation:fw2 2.2s cubic-bezier(.15,.8,.3,1) forwards}
-@keyframes fw2{0%{transform:scale(.05);opacity:1}55%{opacity:1}100%{transform:scale(1) translateY(6px);opacity:0}}
 </style>
 </head>
 <body>
@@ -555,7 +551,7 @@ async function fbToggle(){
   if (TEST) f.test = true;
   const fields = {}; for (const k in f) fields[k] = typeof f[k] === 'boolean' ? { booleanValue: f[k] } : { stringValue: f[k] };
   try { await fetch(REG_DB.BASE + '?key=' + REG_DB.KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }); } catch (e) {}
-  lastKey = ''; await load();
+  lastKey = ''; await load(true);
 }
 function fbGifts(open, fbs){
   let g = document.getElementById('fbLayer');
@@ -586,21 +582,46 @@ function fbTexts(open){
   $('qrH').textContent = open ? 'Повесьте подарок на ёлку 🎁' : 'Зажгите свой огонёк ✨';
   $('qrP').innerHTML = open ? 'Отсканируйте QR-код<br>и нажмите «Оставить отзыв»' : 'Наведите камеру телефона<br>и нажмите свою фамилию';
 }
-async function load(){
-  try {
-    let all = [], tok = '';
-    do {
-      const r = await fetch(REG_DB.BASE + '?pageSize=300&key=' + REG_DB.KEY + (tok ? '&pageToken=' + tok : ''), { cache: 'no-store' });
-      const j = await r.json(); (j.documents || []).forEach(d => { const o = {}; for (const k in d.fields) { const v = d.fields[k]; o[k] = v.stringValue ?? v.booleanValue ?? v.integerValue ?? ''; } o._id = d.name.split('/').pop(); all.push(o); });
-      tok = j.nextPageToken || '';
-    } while (tok);
-    recs = all; loaded = true;
-    $('st').textContent = 'обновлено ' + new Date().toLocaleTimeString('ru-RU').slice(0, 5) + (TEST ? ' · тест' : '');
-    render();
-  } catch (e) { $('st').textContent = 'нет связи — пробую ещё раз'; }
+
+/* ---------- экономия чтений базы (28.11): сначала считаем записи дня (1 чтение), читаем их, только если число изменилось ---------- */
+const DBQ = REG_DB.BASE.replace(/\/items$/, '');
+function dayWhere(d){ return { compositeFilter: { op: 'AND', filters: [
+  { fieldFilter: { field: { fieldPath: 'event' }, op: 'EQUAL', value: { stringValue: REG.event } } },
+  { fieldFilter: { field: { fieldPath: 'day' }, op: 'EQUAL', value: { stringValue: d } } } ] } }; }
+async function dbPost(url, body){
+  const r = await fetch(url + '?key=' + REG_DB.KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' });
+  if (!r.ok) { const e = new Error('db ' + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+async function dbCount(d){
+  const j = await dbPost(DBQ + ':runAggregationQuery', { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'items' }], where: dayWhere(d) }, aggregations: [{ alias: 'n', count: {} }] } });
+  const f = (j[0] && j[0].result && j[0].result.aggregateFields && j[0].result.aggregateFields.n) || {};
+  return +(f.integerValue || 0);
+}
+async function dbDay(d){
+  const j = await dbPost(DBQ + ':runQuery', { structuredQuery: { from: [{ collectionId: 'items' }], where: dayWhere(d) } });
+  return j.filter(x => x.document).map(x => { const o = {}; const fs = x.document.fields || {}; for (const k in fs) { const v = fs[k]; o[k] = v.stringValue ?? v.booleanValue ?? v.integerValue ?? ''; } o._id = x.document.name.split('/').pop(); return o; });
 }
 
-/* ---------- отрисовка ---------- */
+let lastN = -1, lastNDay = '', loadBusy = false, loadWait = 0;
+async function load(force){
+  if (loadBusy) return; if (!force && document.hidden) return;
+  if (!force && Date.now() < loadWait) return;
+  loadBusy = true;
+  try {
+    const d = day, n = await dbCount(d);
+    if (force || n !== lastN || d !== lastNDay || !loaded) {
+      const all = await dbDay(d);
+      if (d === day) { recs = all; loaded = true; lastN = n; lastNDay = d; render(); }
+    }
+    $('st').textContent = 'обновлено ' + new Date().toLocaleTimeString('ru-RU').slice(0, 5) + (TEST ? ' · тест' : '');
+  } catch (e) {
+    $('st').textContent = e.status === 429 ? 'база перегружена — пробую ещё раз' : 'нет связи — пробую ещё раз';
+    if (e.status === 429) loadWait = Date.now() + 30000;
+  }
+  loadBusy = false;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 let lastKey = '', lastFbOpen = false;
 let loaded = false;
 function render(){
@@ -693,7 +714,7 @@ function renderBar(){
     `<button class="fb ${fbIsOpen(day) ? 'fbon' : ''} ${fbSure ? 'sure' : ''}" onclick="fbToggle()">${fbSure ? (fbIsOpen(day) ? 'Закрыть отзывы? Нажмите ещё раз' : 'Открыть отзывы? Нажмите ещё раз') : (fbIsOpen(day) ? '🎁 Отзывы открыты' : '🎁 Открыть отзывы')}</button>` +
     `<button onclick="openList()">📋 Список</button><button class="fs" onclick="toggleFs()">⛶ На весь экран</button><button class="${sound ? 'on' : ''}" onclick="sound=!sound;renderBar();chime()">${sound ? '🔔 Звук' : '🔕 Звук'}</button>`;
 }
-function setDay(d){ day = d; first = true; seen = new Set(); lastKey = ''; renderBar(); render(); }
+function setDay(d){ day = d; first = true; seen = new Set(); lastKey = ''; renderBar(); render(); load(true); }
 function toggleFs(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
 
 /* ---------- список для отчёта ---------- */
@@ -721,7 +742,7 @@ async function unmark(b){
   for (const id of b.dataset.ids.split(',').filter(Boolean)) {
     try { await fetch(REG_DB.BASE + '?key=' + REG_DB.KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { event: { stringValue: REG.event }, day: { stringValue: day }, cancel: { stringValue: id }, user_name: { stringValue: '' }, date: { stringValue: new Date().toISOString() }, device: { stringValue: 'trainer' } } }) }); } catch (e) {}
   }
-  lastKey = ''; await load();
+  lastKey = ''; await load(true);
 }
 function closeList(){ $('ov').classList.remove('on'); }
 function exportCsv(){
@@ -736,30 +757,7 @@ function exportCsv(){
 /* ---------- старт ---------- */
 $('qrBig').src = document.querySelector('.qrbox img').src;
 if (GUEST) { document.querySelector('h1').innerHTML = 'Наша ёлка&nbsp;🎄'; document.title = '585GOLD · Наша ёлка'; }
-drawTree(); renderBar(); load(); setInterval(load, 3000);
+drawTree(); renderBar(); load(true); setInterval(load, GUEST ? 15000 : 4000); // было 3 с и полное чтение базы — съедало дневной лимит (28.11)
 </script>
-<svg id="fw" aria-hidden="true"></svg>
-<script>/* салют над кремлём — побольше (вариант 12 + салют, 28.11) */
-(function(){
-const S=document.getElementById('fw'),ns='http://www.w3.org/2000/svg';
-const C=['#f7e2a8','#ff5470','#e6be6a','#7fd6c8','#ffd166','#ffffff','#ff8a5c','#c9a6ff'];
-const R=Math.random;
-function zone(){const W=innerWidth,H=innerHeight,p=H>W;let z;
- if(p) z=R()<.5?[0,.27,.24,.6]:[.73,1,.24,.6];
- else{const k=R();z=k<.45?[0,.17,.06,.62]:k<.8?[.47,.56,.05,.55]:[.2,.34,.02,.14];}
- return [W*(z[0]+R()*(z[1]-z[0])),H*(z[2]+R()*(z[3]-z[2]))];}
-function el(n,a,par){const e=document.createElementNS(ns,n);for(const k in a)e.setAttribute(k,a[k]);par&&par.appendChild(e);return e;}
-function burst(){const W=innerWidth,H=innerHeight;S.setAttribute('viewBox',`0 0 ${W} ${H}`);
- const [x,y]=zone(),m=Math.min(W,H),r=m*(H>W?.09:.075)*(.7+R()*.6),c=C[R()*C.length|0],c2=C[R()*C.length|0];
- const g=el('g',{class:'fw'},S);g.style.transformOrigin=`${x}px ${y}px`;
- el('circle',{cx:x,cy:y,r:r*.35,fill:c,opacity:.25},g);
- const n=16+(R()*8|0);let d='';
- for(let i=0;i<n;i++){const a=i/n*6.283+R()*.1,l=r*(.85+R()*.25);d+=`M${x+Math.cos(a)*r*.2} ${y+Math.sin(a)*r*.2}L${x+Math.cos(a)*l} ${y+Math.sin(a)*l}`;
-  el('circle',{cx:x+Math.cos(a)*l*1.07,cy:y+Math.sin(a)*l*1.07,r:Math.max(1.6,r/16),fill:i%2?c:c2},g);}
- el('path',{d,stroke:c,'stroke-width':Math.max(1.4,r/22),'stroke-linecap':'round',fill:'none'},g);
- if(R()<.5){let d2='';for(let i=0;i<10;i++){const a=i/10*6.283+.3;d2+=`M${x} ${y}L${x+Math.cos(a)*r*.5} ${y+Math.sin(a)*r*.5}`;}el('path',{d:d2,stroke:c2,'stroke-width':Math.max(1.2,r/28),'stroke-linecap':'round'},g);}
- setTimeout(()=>g.remove(),2300);}
-function tick(){burst();if(R()<.45)setTimeout(burst,180+R()*250);if(R()<.2)setTimeout(burst,420);setTimeout(tick,520+R()*380);}
-tick();})();</script>
 </body>
 </html>
