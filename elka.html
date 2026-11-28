@@ -727,8 +727,8 @@ function closeList(){ $('ov').classList.remove('on'); }
 function exportCsv(){
   const dl = REG.days.find(d => d.d === day).label;
   const q = s => '"' + String(s || '').replace(/"/g, '""') + '"';
-  const lines = [[REG.title + ' · ' + REG.city + ' · ' + dl].map(q).join(';'), '', ['№', 'ФИО', 'Должность', 'Магазин', 'Пришёл(ла)', 'Время отметки', 'Примечание', 'Оценка дня (1–5)', 'Заберу в работу', 'Фраза покупателю завтра', 'Чего не хватило', 'Посоветует коллеге'].map(q).join(';')];
-  rows().forEach((r, i) => { const f = r.fb || {}; lines.push([i + 1, r.n, r.r, r.s, r.ok ? 'да' : 'нет', r.t, r.extra ? r.why : '', f.rate || '', f.take || '', f.phrase || '', f.miss || '', f.rec || ''].map(q).join(';')); });
+  const lines = [[REG.title + ' · ' + REG.city + ' · ' + dl].map(q).join(';'), '', ['№', 'ФИО', 'Должность', 'Магазин', 'Пришёл(ла)', 'Время отметки', 'Примечание', 'Оценка дня (1–5)', 'Самое ценное', 'Попробует на этой неделе', 'Чего не хватило', 'Посоветует коллеге'].map(q).join(';')];
+  rows().forEach((r, i) => { const f = r.fb || {}; lines.push([i + 1, r.n, r.r, r.s, r.ok ? 'да' : 'нет', r.t, r.extra ? r.why : '', f.rate || '', f.value || f.take || '', f.try || f.phrase || '', f.miss || '', f.rec || ''].map(q).join(';')); });
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Регистрация_' + REG.city + '_' + day + '.csv'; a.click();
 }

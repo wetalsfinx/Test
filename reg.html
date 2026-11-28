@@ -164,8 +164,8 @@ textarea:focus{border-color:var(--gold)}
     <h1 style="font-size:24px">Повесьте подарок на ёлку&nbsp;🎁</h1>
     <p class="lead">Пара минут — и вы поможете сделать следующий тренинг ещё лучше. Ответы видит только тренер.</p>
     <div class="q"><div class="qt">Как вам день?</div><div class="rate" id="fRate"></div></div>
-    <div class="q"><div class="qt">Что заберёте в работу?<small>Выберите до трёх</small></div><div class="tags" id="fTake"></div></div>
-    <div class="q"><div class="qt">Какую фразу скажете завтра первому покупателю?<small>Можно своими словами</small></div><textarea id="fPhrase" maxlength="300" placeholder="Например: «Добрый день! С наступающим! Сегодня…»"></textarea></div>
+    <div class="q"><div class="qt">Что было для вас самым ценным из сегодняшнего дня?<small>История, мысль, упражнение — что угодно</small></div><textarea id="fValue" maxlength="500" placeholder="Напишите своими словами" oninput="fbBtn()"></textarea></div>
+    <div class="q"><div class="qt">Что попробуете в работе уже на этой неделе?<small>Одно конкретное действие</small></div><textarea id="fTry" maxlength="500" placeholder="Например: буду… / начну…" oninput="fbBtn()"></textarea></div>
     <div class="q"><div class="qt">Чего не хватило?<small>Необязательно</small></div><textarea id="fMiss" maxlength="500" placeholder="Что добавить или изменить"></textarea></div>
     <div class="q"><div class="qt">Посоветуете этот тренинг коллеге?</div><div class="tags yn" id="fRec"></div></div>
     <button class="go" id="goFb" disabled onclick="sendFb()">🎁 Повесить на ёлку</button>
@@ -397,11 +397,11 @@ function fbRender(open){
 }
 function openFb(){
   $('fRate').innerHTML = FB_RATE.map((r, i) => `<button class="${fb.rate === i + 1 ? 'on' : ''}" onclick="fbSet('rate',${i + 1})"><i>${r[0]}</i>${r[1]}</button>`).join('');
-  $('fTake').innerHTML = FB_TAKE.map((t, i) => `<button class="${fb.take.includes(t) ? 'on' : ''}" onclick="fbTake(${i})">${t}</button>`).join('');
   $('fRec').innerHTML = [['да', '👍 Да'], ['нет', 'Пожалуй, нет']].map(([v, l]) => `<button class="${fb.rec === v ? 'on' : ''}" onclick="fbSet('rec','${v}')">${l}</button>`).join('');
-  $('goFb').disabled = !(fb.rate && fb.take.length); $('err5').textContent = '';
+  fbBtn(); $('err5').textContent = '';
   show('s5');
 }
+function fbBtn(){ $('goFb').disabled = !(fb.rate && $('fValue').value.trim()); } // обязательны оценка и «самое ценное» (28.11)
 function fbSet(k, v){ fb[k] = fb[k] === v && k === 'rec' ? '' : v; const y = scrollY; openFb(); scrollTo(0, y); }
 function fbTake(i){
   const t = FB_TAKE[i], k = fb.take.indexOf(t);
@@ -412,12 +412,11 @@ async function sendFb(){
   if (fbSending || !me) return; fbSending = true;
   const btn = $('goFb'); btn.classList.add('wait'); btn.textContent = '🎁 Вешаем…'; $('err5').textContent = '';
   const ok = await save({ event: REG.event, day: me.day, kind: 'feedback', reg_id: me._id || '', pid: me.pid || '', user_name: me.user_name, role: me.role || '', store: me.store || '',
-    rate: String(fb.rate), take: fb.take.join('; '), phrase: $('fPhrase').value.trim(), miss: $('fMiss').value.trim(), rec: fb.rec, test: meTest, date: new Date().toISOString(), device: device() });
+    rate: String(fb.rate), value: $('fValue').value.trim(), try: $('fTry').value.trim(), miss: $('fMiss').value.trim(), rec: fb.rec, test: meTest, date: new Date().toISOString(), device: device() });
   fbSending = false; btn.classList.remove('wait'); btn.textContent = '🎁 Повесить на ёлку';
   if (!ok) { $('err5').textContent = 'Не получилось отправить — проверьте интернет и нажмите ещё раз'; return; }
   localStorage.setItem(LSF, me._id || 'ok');
-  const ph = $('fPhrase').value.trim();
-  $('fbWish').textContent = ph ? 'Завтра — «' + ph.replace(/^[«"]+|[»"]+$/g, '') + '». Пусть первый же покупатель уйдёт с радостью.' : 'Пусть завтра первый же покупатель уйдёт от вас с радостью.';
+  $('fbWish').textContent = 'Пусть завтра первый же покупатель уйдёт от вас с радостью.';
   $('treeLink2').href = $('treeLink').href;
   fbRender(true); show('s6'); burst();
 }
