@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>585GOLD · Ёлка тренинга</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -137,6 +137,15 @@ h1{font-family:Unbounded;font-weight:800;font-size:4.6vh;line-height:1.1;margin:
 @media (orientation:portrait){#cityL{display:none}#cityP{display:block}}
 .ripple path{animation:rip 3.2s ease-in-out infinite;opacity:.25}.ripple path:nth-child(odd){animation-delay:-1.6s}
 @keyframes rip{50%{opacity:.05;transform:translateX(6px)}}
+/* телефон тренера (29.11): кнопки внизу целиком на экране, крупнее, не уходят под адресную строку */
+@media (orientation:portrait){
+  body:not(.guest){height:100vh;height:100dvh;display:flex;flex-direction:column}
+  body:not(.guest) .stage{flex:1 1 auto;height:auto;min-height:0}
+  body:not(.guest) .qrbtn{flex:none;margin:4px 12px 8px}
+  body:not(.guest) .bar{flex:none;margin:0 10px;padding-bottom:calc(12px + env(safe-area-inset-bottom));gap:8px;opacity:1}
+  body:not(.guest) .bar button{font-size:15px;padding:11px 14px;min-height:46px;flex:1 1 40%}
+  .bar .snd{display:none}
+}
 </style>
 </head>
 <body>
@@ -720,7 +729,7 @@ function chime(){
 function renderBar(){
   $('bar').innerHTML = REG.days.map(d => `<button class="${d.d === day ? 'on' : ''}" onclick="setDay('${d.d}')">${d.label}</button>`).join('') +
     `<button class="fb ${fbIsOpen(day) ? 'fbon' : ''} ${fbSure ? 'sure' : ''}" onclick="fbToggle()">${fbSure ? (fbIsOpen(day) ? 'Закрыть отзывы? Нажмите ещё раз' : 'Открыть отзывы? Нажмите ещё раз') : (fbIsOpen(day) ? '🎁 Отзывы открыты' : '🎁 Открыть отзывы')}</button>` +
-    `<button onclick="openList()">📋 Список</button><button class="fs" onclick="toggleFs()">⛶ На весь экран</button><button class="${sound ? 'on' : ''}" onclick="sound=!sound;renderBar();chime()">${sound ? '🔔 Звук' : '🔕 Звук'}</button>`;
+    `<button onclick="openList()">📋 Список</button><button class="fs" onclick="toggleFs()">⛶ На весь экран</button><button class="snd ${sound ? 'on' : ''}" onclick="sound=!sound;renderBar();chime()">${sound ? '🔔 Звук' : '🔕 Звук'}</button>`;
 }
 function setDay(d){ day = d; first = true; seen = new Set(); lastKey = ''; renderBar(); render(); load(true); }
 function toggleFs(){ document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
