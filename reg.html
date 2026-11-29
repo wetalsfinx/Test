@@ -392,7 +392,7 @@ function fbState(recs, d, test){ // последняя команда трене
 async function fbCheck(){
   clearTimeout(fbTimer);
   if (!me) return;
-  let wait = 15000;
+  fbLast = Date.now();
   if (!document.hidden) try {
     const cur = me, key = cur.day + '|' + (cur._id || ''), n = await dbCount(cur.day);
     if (n !== fbN || key !== fbNKey) { fbRecs = await dbDay(cur.day); fbN = n; fbNKey = key; }
@@ -401,10 +401,20 @@ async function fbCheck(){
       if (!fbSent() && cur._id && fbRecs.some(r => r.kind === 'feedback' && r.reg_id === cur._id)) localStorage.setItem(LSF, cur._id);
       fbRender(fbOpenNow);
     }
-  } catch (e) { if (e.status === 429) wait = 30000; }
-  fbTimer = setTimeout(fbCheck, wait);
+  } catch (e) { if (e.status === 429) fbLast = Date.now() + 120000; } // база перегружена — пауза 2 мин
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && me) fbCheck(); });
+/* когда проверять «отзывы открыты?» (29.11): в день тренинга — только 16:00–18:00 по Москве, раз в 60 с;
+   в другие дни (тесты) — 30 минут после открытия или нажатия; иначе — только при открытии страницы и возврате на неё */
+let fbWake = Date.now(), fbLast = 0;
+function fbEvery(){
+  if (!me || fbSent()) return 0;
+  const m = new Date(Date.now() + 3 * 3600e3), d = m.toISOString().slice(0, 10), hm = m.getUTCHours() * 60 + m.getUTCMinutes();
+  if (REG.days.some(x => x.d === d)) return (hm >= 960 && hm < 1080) ? 60000 : 0;
+  return Date.now() - fbWake < 30 * 60e3 ? 60000 : 0;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && me) { fbWake = Date.now(); fbCheck(); } });
+setInterval(() => { if (me && !document.hidden) { const e = fbEvery(); if (e && Date.now() - fbLast >= e) fbCheck(); } }, 10000);
+document.addEventListener('pointerdown', () => { fbWake = Date.now(); if (me && !document.hidden && Date.now() - fbLast > 20000) fbCheck(); }, { passive: true });
 function fbSent(){ return !!me && !!me._id && localStorage.getItem(LSF) === me._id; }
 function fbRender(open){
   const b = $('fbBox');

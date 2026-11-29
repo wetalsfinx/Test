@@ -551,6 +551,7 @@ async function fbToggle(){
   if (TEST) f.test = true;
   const fields = {}; for (const k in f) fields[k] = typeof f[k] === 'boolean' ? { booleanValue: f[k] } : { stringValue: f[k] };
   try { await fetch(REG_DB.BASE + '?key=' + REG_DB.KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields }) }); } catch (e) {}
+  boostUntil = Date.now() + 60 * 60e3; // час следим за подарками
   lastKey = ''; await load(true);
 }
 function fbGifts(open, fbs){
@@ -607,17 +608,17 @@ let lastN = -1, lastNDay = '', loadBusy = false, loadWait = 0;
 async function load(force){
   if (loadBusy) return; if (!force && document.hidden) return;
   if (!force && Date.now() < loadWait) return;
-  loadBusy = true;
+  loadBusy = true; lastPoll = Date.now();
   try {
     const d = day, n = await dbCount(d);
     if (force || n !== lastN || d !== lastNDay || !loaded) {
       const all = await dbDay(d);
       if (d === day) { recs = all; loaded = true; lastN = n; lastNDay = d; render(); }
     }
-    $('st').textContent = 'обновлено ' + new Date().toLocaleTimeString('ru-RU').slice(0, 5) + (TEST ? ' · тест' : '');
+    $('st').textContent = 'обновлено ' + new Date().toLocaleTimeString('ru-RU').slice(0, 5) + (TEST ? ' · тест' : '') + (pollEvery() ? '' : ' · нажмите, чтобы обновить');
   } catch (e) {
     $('st').textContent = e.status === 429 ? 'база перегружена — пробую ещё раз' : 'нет связи — пробую ещё раз';
-    if (e.status === 429) loadWait = Date.now() + 30000;
+    if (e.status === 429) loadWait = Date.now() + 120000;
   }
   loadBusy = false;
 }
@@ -742,6 +743,7 @@ async function unmark(b){
   for (const id of b.dataset.ids.split(',').filter(Boolean)) {
     try { await fetch(REG_DB.BASE + '?key=' + REG_DB.KEY, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: { event: { stringValue: REG.event }, day: { stringValue: day }, cancel: { stringValue: id }, user_name: { stringValue: '' }, date: { stringValue: new Date().toISOString() }, device: { stringValue: 'trainer' } } }) }); } catch (e) {}
   }
+  boostUntil = Date.now() + 60 * 60e3; // час следим за подарками
   lastKey = ''; await load(true);
 }
 function closeList(){ $('ov').classList.remove('on'); }
@@ -757,7 +759,24 @@ function exportCsv(){
 /* ---------- старт ---------- */
 $('qrBig').src = document.querySelector('.qrbox img').src;
 if (GUEST) { document.querySelector('h1').innerHTML = 'Наша ёлка&nbsp;🎄'; document.title = '585GOLD · Наша ёлка'; }
-drawTree(); renderBar(); load(true); setInterval(load, GUEST ? 15000 : 4000); // было 3 с и полное чтение базы — съедало дневной лимит (28.11)
+/* ---------- когда спрашивать базу (29.11, Виталий: «весь день не надо») ----------
+   День тренинга (по Москве): 11:00–12:30 — регистрация, 16:00–18:00 — отзывы; раз в 30 с (ёлка участника — 60 с).
+   После «Открыть / Закрыть отзывы» — ещё час, в любое время. В остальное время базу не трогаем:
+   обновится при возврате на страницу или по нажатию на экран.
+   В другие дни (тесты) — 30 минут после открытия или последнего нажатия, потом тишина. */
+let lastPoll = 0, boostUntil = 0, wake = Date.now();
+function msk(){ const m = new Date(Date.now() + 3 * 3600e3); return { d: m.toISOString().slice(0, 10), hm: m.getUTCHours() * 60 + m.getUTCMinutes() }; }
+function pollEvery(){
+  const base = GUEST ? 60000 : 30000, now = Date.now(), t = msk();
+  if (now < boostUntil) return base;
+  if (REG.days.some(x => x.d === t.d)) return ((t.hm >= 660 && t.hm < 750) || (t.hm >= 960 && t.hm < 1080)) ? base : 0;
+  return now - wake < 30 * 60e3 ? base : 0;
+}
+function tick(){ if (document.hidden) return; const e = pollEvery(); if (e && Date.now() - lastPoll >= e) load(); }
+function touch(){ wake = Date.now(); if (!document.hidden && Date.now() - lastPoll > 15000) load(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wake = Date.now(); });
+document.addEventListener('pointerdown', touch, { passive: true });
+drawTree(); renderBar(); load(true); setInterval(tick, 5000); // было: каждые 3 с весь день (28.11) — съело дневной лимит базы
 </script>
 </body>
 </html>
