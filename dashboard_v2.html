@@ -218,7 +218,7 @@
 <body>
 <div class="wrap">
   <header>
-    <div><div class="brand">585<b>GOLD</b> · Аналитика обучения</div><div class="sub">От входного теста до итоговой аттестации · <span title="Версия файла дашборда">версия 25.11-1</span></div></div>
+    <div><div class="brand">585<b>GOLD</b> · Аналитика обучения</div><div class="sub">От входного теста до итоговой аттестации · <span title="Версия файла дашборда">версия 3.12-1</span></div></div>
     <div class="right">
       <select id="grpSel" title="Какую группу магазинов показывать"><option value="nov">🆕 Ноябрь · новые магазины</option><option value="oct">📦 Октябрь</option><option value="all">🗂️ Все записи базы</option></select>
       <select id="storeSel"><option value="">🏙️ Все магазины</option></select>
@@ -414,10 +414,10 @@ const SCHED_NOV = [
   { t: 'goodbad', from: '2026-11-09', to: '2026-11-13' },
   { t: 'errorfinder', from: '2026-11-13', to: '2026-11-20' },
   { t: 'trainer', from: '2026-11-20', to: '2026-11-27' }, // 11.11: Заневский — вместе со всеми, без «Сервиса»
-  { t: 'final_exam_1', from: '2026-12-01', to: '2026-12-04' }
+  { t: 'final_exam_1', from: '2026-12-01', to: '2026-12-11' }
 ];
 const GROUPS = {
-  nov: { name: 'Ноябрь', from: '2026-11-03', to: '2027-03-01', lateTo: '2026-12-04', stores: STORES_NOV, sched: SCHED_NOV, byStore: true },
+  nov: { name: 'Ноябрь', from: '2026-11-03', to: '2027-03-01', lateTo: '2026-12-11', stores: STORES_NOV, sched: SCHED_NOV, byStore: true },
   oct: { name: 'Октябрь', from: '2026-10-01', to: '2026-11-03', stores: STORES_OCT, sched: SCHED_OCT },
   all: { name: 'Все записи', from: '2000-01-01', to: '2100-01-01', stores: STORES_NOV.concat(STORES_OCT), sched: SCHED_OCT }
 };
