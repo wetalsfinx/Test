@@ -218,9 +218,9 @@
 <body>
 <div class="wrap">
   <header>
-    <div><div class="brand">585<b>GOLD</b> · Аналитика обучения</div><div class="sub">От входного теста до итоговой аттестации · <span title="Версия файла дашборда">версия 3.12-1</span></div></div>
+    <div><div class="brand">585<b>GOLD</b> · Аналитика обучения</div><div class="sub">От входного теста до итоговой аттестации · <span title="Версия файла дашборда">версия 7.12-1</span></div></div>
     <div class="right">
-      <select id="grpSel" title="Какую группу магазинов показывать"><option value="nov">🆕 Ноябрь · новые магазины</option><option value="oct">📦 Октябрь</option><option value="all">🗂️ Все записи базы</option></select>
+      <select id="grpSel" title="Какую группу магазинов показывать"><option value="dec">🎄 Декабрь · новые магазины</option><option value="nov">🆕 Ноябрь</option><option value="oct">📦 Октябрь</option><option value="all">🗂️ Все записи базы</option></select>
       <select id="storeSel"><option value="">🏙️ Все магазины</option></select>
       <a class="hbtn" href="test585.html" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" title="Все тренажёры без регистрации — ваши прохождения не считаются">🧪 Все тренажёры</a>
       <button class="hbtn" id="reloadBtn">🔄 Обновить</button>
@@ -364,7 +364,7 @@
 const SVC_SK = { 'Помощь без запроса': 'K2', 'Проактивность': 'K2', 'Эмпатия': 'K2', 'Искренний интерес': 'K3', 'Гибкость': 'K3', 'Честность': 'K4', 'Маленькие жесты': 'K4', 'Личное завершение': 'K11', 'Завершение контакта': 'K11', 'Вы — не просто покупатель': 'K11', 'Не просто покупатель': 'K11' };
 // ГРУППЫ МАГАЗИНОВ (3.11): ноябрь — новые магазины из stores.js, октябрь — прежние. Переключатель в шапке.
 const STORES_OCT = ['СПб, Новочеркасский, 28/19', 'СПб, Дыбенко, 27', 'Самара', 'Казань', 'Тюмень', 'Черкесск', 'Ульяновск', 'Нальчик'];
-const STORES_NOV = (window.STORES_585 || ['Копейск', 'Боровичи', 'Казань, Зорге, 95', 'СПб, Заневский, 67', 'Москва', 'СПб, Энгельса, 138']);
+const STORES_NOV = (window.STORES_NOV || ['Копейск', 'Боровичи', 'Казань, Зорге, 95', 'СПб, Заневский, 67', 'Москва', 'СПб, Энгельса, 138']);
 // повторная группа: учился в сентябре. С 3.11-2 считается вместе со всеми (Виталий), отдельно — сравнение «сентябрь → ноябрь».
 // Если разница с сентябрём окажется большой — решим, выводить ли его из общих цифр.
 const REPEAT = ['СПб, Заневский, 67'];
@@ -409,6 +409,14 @@ const SCHED_OCT = [
 ];
 // расписание ноября (утверждено 3.11). Новый тренажёр добавлять, когда он готов и есть в go_nov.html.
 // only / except — как в go_nov.html (с 11.11 не используются: один тренажёр в неделю, Заневский — со всеми)
+// 7.12: декабрь — новые магазины (stores.js STORES_DEC), 7–31.12, аттестации нет; все тренажёры открыты опоздавшим до 31.12 (как late: 1 в go_dec.html)
+const STORES_DEC = (window.STORES_DEC || ['Тюмень, Лагунова', 'Тюмень, Ленина', 'СПб, Балканская, 5', 'Пермь', 'Мурманск', 'Казань', 'Уфа', 'Петрозаводск', 'Самара']);
+const SCHED_DEC = [
+  { t: 'test', from: '2026-12-07', to: '2026-12-11' },
+  { t: 'goodbad', from: '2026-12-11', to: '2026-12-18' },
+  { t: 'errorfinder', from: '2026-12-18', to: '2026-12-25' },
+  { t: 'trainer', from: '2026-12-25', to: '2026-12-30' }
+];
 const SCHED_NOV = [
   { t: 'test', from: '2026-11-03', to: '2026-11-09' },
   { t: 'goodbad', from: '2026-11-09', to: '2026-11-13' },
@@ -417,12 +425,14 @@ const SCHED_NOV = [
   { t: 'final_exam_1', from: '2026-12-01', to: '2026-12-11' }
 ];
 const GROUPS = {
+  dec: { name: 'Декабрь', from: '2026-12-07', to: '2027-03-01', lateTo: '2026-12-31', stores: STORES_DEC, sched: SCHED_DEC, byStore: true },
   nov: { name: 'Ноябрь', from: '2026-11-03', to: '2027-03-01', lateTo: '2026-12-11', stores: STORES_NOV, sched: SCHED_NOV, byStore: true },
   oct: { name: 'Октябрь', from: '2026-10-01', to: '2026-11-03', stores: STORES_OCT, sched: SCHED_OCT },
-  all: { name: 'Все записи', from: '2000-01-01', to: '2100-01-01', stores: STORES_NOV.concat(STORES_OCT), sched: SCHED_OCT }
+  all: { name: 'Все записи', from: '2000-01-01', to: '2100-01-01', stores: STORES_DEC.concat(STORES_NOV, STORES_OCT), sched: SCHED_OCT }
 };
-let GRP = (() => { try { const g = JSON.parse(localStorage.getItem('dash2_grp')); return GROUPS[g] ? g : 'nov'; } catch (e) { return 'nov'; } })();
-let SCHED = SCHED_NOV;
+// 7.12: новый ключ — после выхода декабря дашборд один раз открывается на «Декабре»
+let GRP = (() => { try { const g = JSON.parse(localStorage.getItem('dash2_grp_dec')); return GROUPS[g] ? g : 'dec'; } catch (e) { return 'dec'; } })();
+let SCHED = SCHED_DEC;
 const dayOf = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const schedState = s => { const now = new Date(), a = dayOf(s.from), b = new Date(+dayOf(s.to) + 864e5); return now < a ? 'soon' : now < b ? 'open' : 'done'; };
 const schedLabel = t => t === 'test' ? '📝 Входной тест' : t === 'final_exam_1' ? '🏆 Аттестация' : t === 'dorogo' ? '🎭 Сценка «Дорого»' : TICON[t] + ' ' + TSHORT[t];
@@ -635,7 +645,7 @@ function build() {
   // фильтр магазинов
   const cities = [...new Set(Object.values(PEOPLE).map(p => p.city))];
   const all = GSTORES.concat(cities.filter(c => !GSTORES.includes(c)));
-  $('storeSel').innerHTML = `<option value="">🏙️ Все магазины${GRP === 'nov' ? ' (новые)' : ''}</option>` + all.map(c => `<option value="${esc(c)}" ${c === STORE ? 'selected' : ''}>${GRP === 'nov' && REPEAT.includes(c) ? '🔁 ' + esc(c) + ' · повторный' : esc(c)}</option>`).join('');
+  $('storeSel').innerHTML = `<option value="">🏙️ Все магазины</option>` + all.map(c => `<option value="${esc(c)}" ${c === STORE ? 'selected' : ''}>${GRP === 'nov' && REPEAT.includes(c) ? '🔁 ' + esc(c) + ' · повторный' : esc(c)}</option>`).join('');
   $('grpSel').value = GRP;
   $('status').textContent = `✅ ${GROUPS[GRP].name}: ${RECS.length} прохождений · ${Object.keys(PEOPLE).length} сотрудников · ${TEST_SKIPPED ? `🧪 тестовых скрыто: ${TEST_SKIPPED} · ` : ''}${lastLoad.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}`;
   renderAll();
@@ -1249,7 +1259,7 @@ function renderDirLinks() {
 // ===================== НАВИГАЦИЯ =====================
 function showTab(t) { document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t)); document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('on', s.id === 't-' + t)); store.set('dash2_tab', t); }
 function setStore(c) { STORE = c; $('storeSel').value = c; build(); }
-function setGrp(g) { GRP = GROUPS[g] ? g : 'nov'; try { localStorage.setItem('dash2_grp', JSON.stringify(GRP)); } catch (e) { } STORE = ''; build(); }
+function setGrp(g) { GRP = GROUPS[g] ? g : 'dec'; try { localStorage.setItem('dash2_grp_dec', JSON.stringify(GRP)); } catch (e) { } STORE = ''; build(); }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.t));
 $('storeSel').onchange = e => setStore(e.target.value);
 $('grpSel').onchange = e => setGrp(e.target.value);
