@@ -152,6 +152,30 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
 .done { background: #f1fbf6; }
 
 /* ===== НОВОГОДНЕЕ (11.12): ёлка, Снегурочка, хлопушка — после праздников убрать ===== */
+/* открытка «Путь к успеху» (11.12) */
+.treebox .pcBtn { margin-top: 10px; background: #f0c75e; color: #4a0b18; border: none; border-radius: 999px; padding: 9px 14px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.pcWrap { position: fixed; inset: 0; z-index: 80; background: rgba(20,2,6,.82); overflow-y: auto; padding: 16px 12px 30px; }
+.pcWrap .pcBar { max-width: 400px; margin: 12px auto 0; display: grid; gap: 8px; }
+.pcWrap .pcBar button { font: inherit; font-weight: 800; font-size: 15px; border-radius: 14px; padding: 12px; cursor: pointer; border: 2px solid #f0c75e; }
+.pcWrap .pcSave { background: #f0c75e; color: #4a0b18; } .pcWrap .pcClose { background: transparent; color: #f6e7c1; }
+.pcWrap .pcImg { max-width: 400px; margin: 12px auto 0; text-align: center; color: #f6e7c1; font-size: 14px; } .pcWrap .pcImg img { width: 100%; display: block; margin-top: 8px; border-radius: 6px; }
+.pc { width: 100%; max-width: 400px; margin: 0 auto; background: #4a0b18; color: #f3e3c3; padding: 12px; text-align: center; font-family: Inter, Arial, sans-serif; }
+.pc .edge { border: 2px solid #e2bf63; padding: 6px; } .pc .in { border: 1px solid #e2bf63; padding: 22px 16px 16px; background: radial-gradient(120% 70% at 50% 0%, #7a1528 0%, #4a0b18 70%); }
+.pc .gar { display: block; width: calc(100% + 32px); margin: -22px -16px 4px; }
+.pc .logo { display: block; width: 62%; margin: 2px auto 0; }
+.pc .kick { font-size: 10px; letter-spacing: .24em; text-transform: uppercase; color: #e9cf95; margin-top: 4px; }
+.pc .ttl { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 36px; line-height: 1; margin: 14px 0 4px; color: #f6dc9a; }
+.pc .nm { font-family: 'Cormorant Garamond', Georgia, serif; font-weight: 700; font-size: 29px; line-height: 1.1; margin: 12px 0 2px; color: #f6dc9a; overflow-wrap: anywhere; }
+.pc .ct { font-size: 13px; color: #e9cf95; margin-bottom: 8px; }
+.pc .rule { height: 1px; background: linear-gradient(90deg, transparent, #e2bf63, transparent); margin: 0 30px 10px; }
+.pc .lvl { font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: #f0c75e; }
+.pc .rw { display: flex; justify-content: center; align-items: center; gap: 10px; margin: 12px 0 8px; } .pc .rw svg { width: 130px; flex: 0 0 130px; }
+.pc .facts { text-align: left; font-size: 12.5px; line-height: 1.6; } .pc .facts .no { opacity: .5; }
+.pc .best { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 17px; line-height: 1.35; margin: 4px 2px 0; }
+.pc .nyw { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 19px; color: #f6dc9a; margin-top: 6px; }
+.pc .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; font-size: 11px; color: #e9cf95; text-align: left; }
+.pc .foot div:last-child { text-align: right; font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 14px; color: #f3e3c3; }
+
 .teaser .sg { display: grid; grid-template-columns: 84px 1fr; gap: 8px; align-items: end; }
 .teaser .sg svg { width: 84px; height: 124px; display: block; }
 .teaser .bub { position: relative; background: #fff7e6; border: 1.5px solid #e9cf95; border-radius: 18px 18px 18px 4px; padding: 10px 13px; font-size: 16px; font-weight: 700; line-height: 1.35; color: #4a0b18; margin-bottom: 18px; }
@@ -169,6 +193,7 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
 .toyt { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 61; background: #fff7e6; color: #4a0b18; border: 2px solid #f0c75e; border-radius: 16px; padding: 12px 18px; font-weight: 800; font-size: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); text-align: center; max-width: 92vw; }
 .toyt small { display: block; font-weight: 600; font-size: 13px; color: #7a4b0c; margin-top: 2px; }
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,700;1,500&display=swap" rel="stylesheet">
 </head>
 <body>
 <canvas id="hlop" aria-hidden="true"></canvas>
@@ -237,7 +262,7 @@ const T = [
   { n: 'Тренировка диалога', u: 'dialog_trainer.html', i: '💬', d: 'Живой разговор с клиентом: доведите до покупки.', m: 6, from: '2026-12-25', to: '2026-12-30', col: 'dialog', late: 1 },
 ];
 // Последний день декабрьской программы (Виталий 7.12: работаем до 31.12 включительно)
-const END = '2026-12-31';
+const END = '2027-01-17'; // 11.12 (Виталий): задания можно проходить и на новогодних каникулах — до 17.01 включительно
 // Результаты в базе считаются только с начала декабрьской программы (тёзки из прошлых групп не в счёт)
 const START = '2026-12-07';
 const KEY = 'AIzaSyACk392rDmGmYxaC1uqQqMsRvjOaYKgpTc';
@@ -386,6 +411,7 @@ function card(t, k, big) {
   const l = left(t);
   const pills = [
     k === 0 && big ? '<span class="pill top1">Сначала этот</span>' : '',
+    t.extra ? '' : // 11.12 (Виталий): у продлённых для опоздавших срок не показываем — «до 17 января» продавцам ни к чему
     l === 0 ? '<span class="pill hot">Сегодня последний день</span>' : `<span class="pill ${l <= 2 ? 'warn' : ''}">до ${fmt(day(t.to))} · ${l === 1 ? 'остался 1 день' : 'осталось ' + plural(l, 'день', 'дня', 'дней')}</span>`,
     `<span class="pill">~${t.m} мин</span>`
   ].join('');
@@ -534,6 +560,40 @@ logVisit('open');
     let f = 0; (function step() { x.clearRect(0, 0, W, H); p.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .32; q.vx *= .99; q.a += q.va; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); x.restore(); }); if (++f < 130) requestAnimationFrame(step); else x.clearRect(0, 0, W, H); })();
     const t = document.createElement('div'); t.className = 'toyt'; t.innerHTML = `${title}${sub ? `<small>${sub}</small>` : ''}`; document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
   };
+
+  // ===== Открытка «Путь к успеху» (11.12): за все 4 задания — сразу, остальным — с 30.12. Имя — как ввёл продавец (именительный падеж)
+  const CARD_FROM = '2026-12-30', CARD_TO = '2027-01-17'; // 4 из 4 — сразу и без срока; остальным — с 30.12 по 17.01 включительно
+  const CARD_T = { 4: ['Путь к успеху<br>пройден', 'все задания декабря выполнены'], 3: ['Почти<br>у звезды', 'пройдено 3 задания из 4'], 2: ['Половина пути<br>к успеху', 'пройдено 2 задания из 4'], 1: ['Первый шаг<br>к успеху', 'пройдено 1 задание из 4'], 0: ['Путь к успеху<br>начинается', 'новогодняя открытка'] };
+  function cardTree(n) {
+    let s = `<svg viewBox="0 0 270 250" aria-hidden="true"><polygon points="135,10 141,27 159,27 145,38 150,56 135,45 120,56 125,38 111,27 129,27" fill="${n >= 4 ? '#ffd34d' : '#8a6a4a'}" stroke="${n >= 4 ? '#c99a12' : '#b9ad92'}" stroke-width="2"/><path d="M135 42 L92 108 Q135 118 178 108 Z" fill="#2f8a4c"/><path d="M135 82 L72 168 Q135 182 198 168 Z" fill="#23753f"/><path d="M135 136 L52 232 Q135 248 218 232 Z" fill="#1f6b3a"/><path d="M98 106 Q135 124 172 102 M80 164 Q135 188 190 158 M62 228 Q135 254 208 220" fill="none" stroke="#f0c75e" stroke-width="2.5" stroke-dasharray="2 6"/>`;
+    [[108, 110, '#c41e3a'], [160, 146, '#e8b04a'], [98, 184, '#3f8fcf'], [172, 206, '#8e44ad']].forEach(([x, y, c], i) => { s += i < n ? `<circle cx="${x}" cy="${y}" r="17" fill="${c}"/><circle cx="${x - 6}" cy="${y - 6}" r="4.5" fill="#fff" opacity=".7"/>` : `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#e9cf95" stroke-width="2.5" stroke-dasharray="4 4"/>`; });
+    return s + '</svg>';
+  }
+  function cardHtml(me, done) {
+    const all = T.filter(t => t.col), n = Math.min(4, done.length), [ttl, lvl] = CARD_T[n];
+    const facts = all.map(t => done.some(d => d.u === t.u) ? '✓ ' + esc(t.n) : `<span class="no">○ ${esc(t.n)}</span>`).join('<br>');
+    const gar = '<svg class="gar" viewBox="0 0 340 26" aria-hidden="true"><path d="M0 4 Q42 22 85 4 Q127 22 170 4 Q212 22 255 4 Q297 22 340 4" fill="none" stroke="#2a4a2a" stroke-width="1.5"/>' + [21, 64, 106, 149, 191, 234, 276, 319].map((x, i) => `<circle cx="${x}" cy="14" r="4" fill="${['#ffd36b', '#ff6b6b', '#7fd3ff', '#fff3c4'][i % 4]}"/>`).join('') + '</svg>';
+    const wish = n ? 'Каждый подарок, который вы помогли выбрать, откроют в новогоднюю ночь с улыбкой. Спасибо, что дарите людям радость!' : 'Спасибо за работу в самый горячий месяц года!';
+    return `<div class="pc" id="pcCard"><div class="edge"><div class="in">${gar}<img class="logo" src="logo585_gold.png" alt="585 GOLD"><div class="kick">твой путь к успеху · декабрь 2026</div><div class="ttl">${ttl}</div><div class="nm">${esc(me.name)}</div><div class="ct">${esc(me.city)}</div><div class="rule"></div><div class="lvl">${lvl}</div><div class="rw">${cardTree(n)}<div class="facts">${facts}</div></div><div class="best">${wish}</div><div class="nyw">С наступающим Новым годом!</div><div class="foot"><div>декабрь 2026</div><div>Команда обучения<br>585GOLD</div></div></div></div></div>`;
+  }
+  function loadH2C() { return window.html2canvas ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
+  function openCard(me, done) {
+    const w = document.createElement('div'); w.className = 'pcWrap';
+    w.innerHTML = cardHtml(me, done) + '<div class="pcBar"><button class="pcSave">📥 Сохранить картинкой</button><button class="pcClose">Закрыть</button></div><div class="pcImg"></div>';
+    document.body.appendChild(w); document.body.style.overflow = 'hidden';
+    w.querySelector('.pcClose').onclick = () => { w.remove(); document.body.style.overflow = ''; };
+    w.querySelector('.pcSave').onclick = async () => {
+      const b = w.querySelector('.pcSave'); b.textContent = '⏳ Готовлю картинку…';
+      try {
+        await loadH2C(); if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        const cv = await html2canvas(w.querySelector('#pcCard'), { scale: 2, backgroundColor: '#4a0b18', useCORS: true });
+        const url = cv.toDataURL('image/png');
+        if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { w.querySelector('.pcImg').innerHTML = 'Нажмите на картинку и удерживайте — «Сохранить изображение»<img alt="Открытка" src="' + url + '">'; w.querySelector('.pcImg').scrollIntoView({ behavior: 'smooth' }); }
+        else { const a = document.createElement('a'); a.download = 'Открытка_585GOLD_' + String(me.name).replace(/\s+/g, '_') + '.png'; a.href = url; a.click(); }
+        b.textContent = '📥 Сохранить картинкой';
+      } catch (e) { b.textContent = 'Не получилось — сделайте снимок экрана'; }
+    };
+  }
   async function drawMyTree() {
     let box = $('myTree'); if (!box) { box = document.createElement('div'); box.id = 'myTree'; $('viewTr').insertBefore(box, $('teaser')); }
     const me = ls.get('go585_me'); if (!me) { box.innerHTML = ''; return; }
@@ -543,6 +603,7 @@ logVisit('open');
     for (const t of cols) { if (t.col === 'test' && self[t.u]) { done.push(t); continue; } try { if ((await myResults(t.col, me)).length) done.push(t); } catch (e) {} } // входной тест: отметка «я прошёл(а)» тоже считается, как в списке заданий
     const n = done.length, prev = ls.get('go585_toys') || 0;
     box.innerHTML = `<div class="treebox">${treeSvg(n, n > prev ? n - 1 : -1)}<div><div class="kick">🎄 Моя ёлка</div><div class="tt">${n ? (n >= TOY.length ? 'Ёлка наряжена — звезда горит!' : 'Игрушек на ёлке: ' + n) : 'Пока без игрушек'}</div><div class="toys">${done.map(t => `<span>${t.i} ${esc(t.n)}</span>`).join('')}</div><div class="hint2">${n >= TOY.length ? 'Вы прошли всё — с наступающим!' : 'Пройдите задание — появится новая игрушка.'}</div></div></div>`;
+    if (n >= TOY.length || (today >= day(CARD_FROM) && today <= day(CARD_TO))) { const b = document.createElement('button'); b.className = 'pcBtn'; b.textContent = '🎁 Ваша новогодняя открытка'; b.onclick = () => openCard(me, done); box.querySelector('.treebox > div:last-child').appendChild(b); }
     if (n > prev) setTimeout(() => hlop(n >= TOY.length ? '⭐ Звезда на вашей ёлке!' : '🎉 Новая игрушка на вашей ёлке!', done[n - 1] ? done[n - 1].n + ' — пройдено' : ''), 400);
     ls.set('go585_toys', n);
   }
