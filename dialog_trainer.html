@@ -504,5 +504,28 @@ body::before,body::after{opacity:.35}
   loop();
 })();
 </script>
+<!-- ===== НОВОГОДНЕЕ (11.12): хлопушка в конце тренажёра — после праздников убрать этот блок ===== -->
+<style>
+#hlopTr { position: fixed; inset: 0; pointer-events: none; z-index: 9999; }
+.hlopToast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); z-index: 10000; background: #fff7e6; color: #4a0b18; border: 2px solid #f0c75e; border-radius: 16px; padding: 12px 18px; font: 800 16px/1.3 Inter, Arial, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.35); text-align: center; max-width: 92vw; }
+.hlopToast small { display: block; font-weight: 600; font-size: 13px; color: #7a4b0c; margin-top: 3px; }
+</style>
+<canvas id="hlopTr" aria-hidden="true"></canvas>
+<script>
+(function () {
+  const R = document.getElementById('resultScreen'); if (!R) return;
+  let fired = false;
+  function hlop() {
+    const c = document.getElementById('hlopTr'), x = c.getContext('2d'), W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
+    c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(d, 0, 0, d, 0, 0);
+    const col = ['#ffd34d', '#ff5a6e', '#7fd3ff', '#9dff7a', '#ffffff', '#f0c75e'], p = [];
+    for (const sx of [.15, .85]) for (let i = 0; i < 90; i++) p.push({ x: W * sx, y: H * .95, vx: (sx < .5 ? 1 : -1) * (Math.random() * 7 + 2), vy: -(Math.random() * 14 + 8), c: col[i % 6], w: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .4 });
+    let f = 0; (function step() { x.clearRect(0, 0, W, H); p.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .32; q.vx *= .99; q.a += q.va; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); x.restore(); }); if (++f < 130) requestAnimationFrame(step); else x.clearRect(0, 0, W, H); })();
+    const t = document.createElement('div'); t.className = 'hlopToast'; t.innerHTML = '🎉 Тренажёр пройден!<small>🎄 На вашей ёлке новая игрушка — загляните на страницу заданий</small>'; document.body.appendChild(t); setTimeout(() => t.remove(), 5000);
+  }
+  new MutationObserver(() => { if (!fired && !R.classList.contains('hidden') && R.innerHTML.trim()) { fired = true; setTimeout(hlop, 500); } }).observe(R, { attributes: true, childList: true });
+})();
+</script>
+<!-- ===== /НОВОГОДНЕЕ (11.12): хлопушка ===== -->
 </body>
 </html>
