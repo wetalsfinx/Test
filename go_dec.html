@@ -151,9 +151,27 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
 .tabs { box-shadow: 0 4px 18px rgba(0,0,0,.35); }
 .done { background: #f1fbf6; }
 
+/* ===== НОВОГОДНЕЕ (11.12): ёлка, Снегурочка, хлопушка — после праздников убрать ===== */
+.teaser .sg { display: grid; grid-template-columns: 84px 1fr; gap: 8px; align-items: end; }
+.teaser .sg svg { width: 84px; height: 124px; display: block; }
+.teaser .bub { position: relative; background: #fff7e6; border: 1.5px solid #e9cf95; border-radius: 18px 18px 18px 4px; padding: 10px 13px; font-size: 16px; font-weight: 700; line-height: 1.35; color: #4a0b18; margin-bottom: 18px; }
+.teaser .bub small { display: block; font-size: 11px; font-weight: 700; color: #a8741c; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 4px; }
+.treebox { background: rgba(30,4,10,.55); border: 1.5px solid #e9cf95; border-radius: 20px; padding: 12px 14px 12px 8px; margin: 14px 0; display: grid; grid-template-columns: 150px 1fr; gap: 6px; align-items: center; }
+.treebox .kick { font-size: 12px; font-weight: 700; color: #e9cf95; text-transform: uppercase; letter-spacing: .08em; }
+.treebox .tt { color: #f6dc9a; font-size: 17px; font-weight: 800; margin: 3px 0 0; line-height: 1.25; }
+.treebox svg { width: 150px; height: auto; display: block; }
+.treebox .toys { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.treebox .toys span { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(240,199,94,.18); color: #f6e7c1; border: 1px solid rgba(240,199,94,.45); }
+.treebox .hint2 { font-size: 13px; color: rgba(255,240,220,.75); margin-top: 8px; }
+@media (prefers-reduced-motion: no-preference) { .treebox .toy.new { animation: drop .9s cubic-bezier(.3,1.6,.5,1) both; } .treebox .star.on { animation: tw 1.6s ease-in-out infinite; } }
+@keyframes drop { 0% { transform: translateY(-60px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+#hlop { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.toyt { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 61; background: #fff7e6; color: #4a0b18; border: 2px solid #f0c75e; border-radius: 16px; padding: 12px 18px; font-weight: 800; font-size: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.35); text-align: center; max-width: 92vw; }
+.toyt small { display: block; font-weight: 600; font-size: 13px; color: #7a4b0c; margin-top: 2px; }
 </style>
 </head>
 <body>
+<canvas id="hlop" aria-hidden="true"></canvas>
 <canvas id="nySnow" data-col="#ffffff" data-a=".75" aria-hidden="true"></canvas>
 <div class="wrap">
   <svg class="garl" viewBox="0 0 500 34" aria-hidden="true"><path d="M0 6 Q19.2 26 38.5 6 Q57.7 26 76.9 6 Q96.2 26 115.4 6 Q134.6 26 153.8 6 Q173.1 26 192.3 6 Q211.5 26 230.8 6 Q250.0 26 269.2 6 Q288.5 26 307.7 6 Q326.9 26 346.2 6 Q365.4 26 384.6 6 Q403.8 26 423.1 6 Q442.3 26 461.5 6 Q480.8 26 500.0 6 " fill="none" stroke="#2f3b2a" stroke-width="1.3"/><g class="bulb" style="--c:#ffd36b;animation-delay:0.00s" transform="translate(19.2 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ff6b6b;animation-delay:0.37s" transform="translate(38.5 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ff6b6b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#fff3c4;animation-delay:0.74s" transform="translate(57.7 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#fff3c4"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffb347;animation-delay:1.11s" transform="translate(76.9 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffb347"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffd36b;animation-delay:1.48s" transform="translate(96.2 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ff6b6b;animation-delay:1.85s" transform="translate(115.4 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ff6b6b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#fff3c4;animation-delay:2.22s" transform="translate(134.6 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#fff3c4"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffb347;animation-delay:0.19s" transform="translate(153.8 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffb347"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffd36b;animation-delay:0.56s" transform="translate(173.1 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ff6b6b;animation-delay:0.93s" transform="translate(192.3 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ff6b6b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#fff3c4;animation-delay:1.30s" transform="translate(211.5 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#fff3c4"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffb347;animation-delay:1.67s" transform="translate(230.8 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffb347"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffd36b;animation-delay:2.04s" transform="translate(250.0 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ff6b6b;animation-delay:0.01s" transform="translate(269.2 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ff6b6b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#fff3c4;animation-delay:0.38s" transform="translate(288.5 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#fff3c4"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffb347;animation-delay:0.75s" transform="translate(307.7 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffb347"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffd36b;animation-delay:1.12s" transform="translate(326.9 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ff6b6b;animation-delay:1.49s" transform="translate(346.2 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ff6b6b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#fff3c4;animation-delay:1.86s" transform="translate(365.4 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#fff3c4"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffb347;animation-delay:2.23s" transform="translate(384.6 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffb347"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffd36b;animation-delay:0.20s" transform="translate(403.8 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ff6b6b;animation-delay:0.57s" transform="translate(423.1 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ff6b6b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#fff3c4;animation-delay:0.94s" transform="translate(442.3 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#fff3c4"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffb347;animation-delay:1.31s" transform="translate(461.5 8)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffb347"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g><g class="bulb" style="--c:#ffd36b;animation-delay:1.68s" transform="translate(480.8 18)"><rect x="-2.2" y="-3" width="4.4" height="4" rx="1" fill="#3a3a3a"/><ellipse cx="0" cy="6" rx="4" ry="6" fill="#ffd36b"/><ellipse cx="-1.3" cy="3.6" rx="1.1" ry="2" fill="#fff" opacity=".55"/></g></svg>
@@ -317,7 +335,8 @@ async function sendHard(me, k) {
   }
   return false;
 }
-function drawAsk(me, testDone) {
+function drawAsk(me, testDone) { $('ask').innerHTML = ''; return; // 11.12 (Виталий): вопрос «какой этап сложнее» убран — отвечал каждый седьмой
+
   const a = ls.get('go585_hard');
   if (!testDone || a != null) { $('ask').innerHTML = ''; return; }
   $('ask').innerHTML = `<div class="ask"><div class="q">Какой этап продажи вам сложнее всего?<small>Один вопрос, одно нажатие — отметим его на вашем пути.</small></div><div class="chips">${STAGES.map((s, k) => `<button data-k="${k}">${esc(s)}</button>`).join('')}</div><button class="skip" id="askSkip">Пропустить</button></div>`;
@@ -476,6 +495,63 @@ async function logVisit(ev, extra) {
 }
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.card[data-u]'); if (a) logVisit('tap', a.dataset.u); }, true);
 logVisit('open');
+// ===== НОВОГОДНЕЕ (11.12): ёлка, Снегурочка, хлопушка — после праздников убрать этот блок, его стили и canvas #hlop =====
+(function () {
+  // Снегурочка (та же, что в полосе дашборда)
+  const SNEG = `<svg viewBox="-42 -162 84 172" aria-hidden="true"><ellipse cx="0" cy="2" rx="34" ry="5" fill="rgba(0,0,0,.10)"/><path d="M-16 -100 Q0 -106 16 -100 L32 -4 Q0 3 -32 -4 Z" fill="#5fb3e3"/><path d="M-32 -4 Q0 3 32 -4 L31 -14 Q0 -7 -31 -14 Z" fill="#fff" stroke="#d6eaf7"/><path d="M-4 -100 L4 -100 L5 -10 L-5 -10 Z" fill="#fff"/><g fill="#fff" opacity=".9"><circle cx="-16" cy="-40" r="2"/><circle cx="16" cy="-56" r="2"/><circle cx="-12" cy="-74" r="1.6"/><circle cx="18" cy="-28" r="1.6"/></g><path d="M10 -118 Q22 -96 16 -70 Q12 -52 18 -40" fill="none" stroke="#e8b04a" stroke-width="8" stroke-linecap="round"/><path d="M12 -104 l6 4 M14 -92 l6 4 M14 -80 l6 4 M14 -68 l6 4 M15 -56 l6 4" stroke="#c98d2c" stroke-width="1.6"/><circle cx="18" cy="-38" r="4" fill="#5fb3e3"/><path d="M-16 -98 Q-30 -84 -34 -60 L-24 -56 Q-20 -78 -10 -90 Z" fill="#4a9fd1"/><ellipse cx="-30" cy="-55" rx="7" ry="6" fill="#fff"/><circle cx="-31" cy="-49" r="5.5" fill="#5fb3e3"/><path d="M16 -98 Q30 -96 34 -118 L26 -122 Q22 -104 8 -90 Z" fill="#4a9fd1"/><ellipse cx="31" cy="-122" rx="6" ry="5" fill="#fff"/><circle cx="31" cy="-129" r="5" fill="#5fb3e3"/><circle cx="0" cy="-116" r="14" fill="#fbdcc8"/><path d="M-14 -118 Q-12 -132 0 -132 Q12 -132 14 -118 Q8 -126 0 -126 Q-8 -126 -14 -118 Z" fill="#e8b04a"/><circle cx="-5" cy="-116" r="1.7" fill="#3a2a2a"/><circle cx="5" cy="-116" r="1.7" fill="#3a2a2a"/><circle cx="-8" cy="-110" r="2.8" fill="#f6a8a8" opacity=".7"/><circle cx="8" cy="-110" r="2.8" fill="#f6a8a8" opacity=".7"/><path d="M-4 -108 Q0 -104 4 -108" stroke="#c4566a" stroke-width="1.5" fill="none" stroke-linecap="round"/><path d="M-17 -126 Q-18 -150 0 -156 Q18 -150 17 -126 Q8 -134 0 -134 Q-8 -134 -17 -126 Z" fill="#3f8fcf"/><path d="M-13 -130 Q-13 -146 0 -150 Q13 -146 13 -130" fill="none" stroke="#fff" stroke-width="1.6"/><g transform="translate(0 -142)" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M0 -6 V6 M-5 -3 L5 3 M-5 3 L5 -3"/></g><g fill="#fff"><circle cx="-11" cy="-131" r="1.6"/><circle cx="11" cy="-131" r="1.6"/><circle cx="-7" cy="-143" r="1.3"/><circle cx="7" cy="-143" r="1.3"/></g></svg>`;
+  // Карточка «Сегодня на пути» — со Снегурочкой (остальные случаи — как были)
+  const oldTeaser = drawTeaser;
+  drawTeaser = function () {
+    oldTeaser();
+    if (STEP < 1 || IS_LAST || !TODAY_MAT) return;
+    const neck = `<div class="necklace" aria-hidden="true">${necklace()}</div>`;
+    $('teaser').innerHTML = `<div class="teaser"><div class="kick">${IS_WORKDAY ? 'Сегодня на пути' : 'Последний шаг'} · ${stepLabel()}</div><div class="tt">${esc(TODAY_MAT.t)}</div><div class="sg">${SNEG}<div class="bub"><small>Снегурочка подсказывает</small>${esc(TODAY_MAT.say)}</div></div>${TODAY_MAT.no ? `<div class="say no">${esc(TODAY_MAT.no)}</div>` : ''}${neck}<button class="more" data-go>Весь путь</button></div>`;
+    $('teaser').querySelectorAll('[data-go]').forEach(b => b.onclick = () => { EXP = TODAY_MAT.s; drawPath(); setTab('path'); });
+  };
+  // Моя ёлка: игрушка за каждый пройденный тренажёр, звезда — когда пройдено всё
+  const TOY = [{ x: 108, y: 112, c: '#c41e3a' }, { x: 160, y: 150, c: '#e8b04a' }, { x: 98, y: 190, c: '#3f8fcf' }, { x: 172, y: 214, c: '#8e44ad' }];
+  const LIGHTS = [[132, 70], [150, 96], [116, 138], [146, 128], [176, 176], [124, 166], [84, 214], [140, 236], [196, 238], [112, 240]];
+  function treeSvg(n, fresh) {
+    const all = n >= TOY.length;
+    let s = `<svg viewBox="0 0 270 290" aria-hidden="true">`;
+    s += `<polygon class="star ${all ? 'on' : ''}" points="135,14 141,31 159,31 145,42 150,60 135,49 120,60 125,42 111,31 129,31" fill="${all ? '#ffd34d' : '#e9e2cf'}" stroke="${all ? '#c99a12' : '#cdbf9c'}" stroke-width="1.5"/>`;
+    s += `<path d="M135 46 L92 112 Q135 122 178 112 Z" fill="#1f6b3a"/><path d="M135 86 L72 172 Q135 186 198 172 Z" fill="#1a5c32"/><path d="M135 140 L52 248 Q135 266 218 248 Z" fill="#164f2b"/>`;
+    s += `<path d="M98 110 Q135 128 172 106 M80 168 Q135 192 190 162 M62 244 Q135 270 208 236" fill="none" stroke="#f0c75e" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
+    s += `<rect x="124" y="254" width="22" height="22" fill="#6b3f22"/>`;
+    LIGHTS.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="4" fill="${['#ffd36b', '#ff6b6b', '#7fd3ff', '#fff3c4'][i % 4]}"/>`);
+    TOY.forEach((t, i) => {
+      if (i < n) s += `<g class="toy ${fresh === i ? 'new' : ''}"><line x1="${t.x}" y1="${t.y - 27}" x2="${t.x}" y2="${t.y - 17}" stroke="#c99a12" stroke-width="1.5"/><rect x="${t.x - 6}" y="${t.y - 21}" width="12" height="7" rx="1.5" fill="#d9b45a"/><circle cx="${t.x}" cy="${t.y}" r="17" fill="${t.c}"/><path d="M${t.x - 17} ${t.y} Q${t.x} ${t.y + 8} ${t.x + 17} ${t.y}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".75"/><circle cx="${t.x - 6}" cy="${t.y - 6}" r="4.5" fill="#fff" opacity=".7"/></g>`;
+      else s += `<circle cx="${t.x}" cy="${t.y}" r="15" fill="none" stroke="#d9c08a" stroke-width="2" stroke-dasharray="4 4"/>`;
+    });
+    return s + `</svg>`;
+  }
+  // Хлопушка с конфетти
+  window.hlop = function (title, sub) {
+    const c = $('hlop'), x = c.getContext('2d'), W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
+    c.width = W * d; c.height = H * d; c.style.width = W + 'px'; c.style.height = H + 'px'; x.setTransform(d, 0, 0, d, 0, 0);
+    const col = ['#ffd34d', '#ff5a6e', '#7fd3ff', '#9dff7a', '#ffffff', '#f0c75e'], p = [];
+    for (const sx of [.15, .85]) for (let i = 0; i < 90; i++) p.push({ x: W * sx, y: H * .95, vx: (sx < .5 ? 1 : -1) * (Math.random() * 7 + 2), vy: -(Math.random() * 14 + 8), c: col[i % 6], w: Math.random() * 6 + 4, a: Math.random() * 6, va: (Math.random() - .5) * .4 });
+    let f = 0; (function step() { x.clearRect(0, 0, W, H); p.forEach(q => { q.x += q.vx; q.y += q.vy; q.vy += .32; q.vx *= .99; q.a += q.va; x.save(); x.translate(q.x, q.y); x.rotate(q.a); x.fillStyle = q.c; x.fillRect(-q.w / 2, -q.w / 4, q.w, q.w / 2); x.restore(); }); if (++f < 130) requestAnimationFrame(step); else x.clearRect(0, 0, W, H); })();
+    const t = document.createElement('div'); t.className = 'toyt'; t.innerHTML = `${title}${sub ? `<small>${sub}</small>` : ''}`; document.body.appendChild(t); setTimeout(() => t.remove(), 3500);
+  };
+  async function drawMyTree() {
+    let box = $('myTree'); if (!box) { box = document.createElement('div'); box.id = 'myTree'; $('viewTr').insertBefore(box, $('teaser')); }
+    const me = ls.get('go585_me'); if (!me) { box.innerHTML = ''; return; }
+    const cols = T.filter(t => t.col && day(t.from) <= today);
+    const done = [];
+    for (const t of cols) { try { if ((await myResults(t.col, me)).length) done.push(t); } catch (e) {} }
+    const n = done.length, prev = ls.get('go585_toys') || 0;
+    box.innerHTML = `<div class="treebox">${treeSvg(n, n > prev ? n - 1 : -1)}<div><div class="kick">🎄 Моя ёлка</div><div class="tt">${n ? (n >= TOY.length ? 'Ёлка наряжена — звезда горит!' : 'Игрушек на ёлке: ' + n) : 'Пока без игрушек'}</div><div class="toys">${done.map(t => `<span>${t.i} ${esc(t.n)}</span>`).join('')}</div><div class="hint2">${n >= TOY.length ? 'Вы прошли всё — с наступающим!' : 'Пройдите задание — появится новая игрушка.'}</div></div></div>`;
+    if (n > prev) setTimeout(() => hlop(n >= TOY.length ? '⭐ Звезда на вашей ёлке!' : '🎉 Новая игрушка на вашей ёлке!', done[n - 1] ? done[n - 1].n + ' — пройдено' : ''), 400);
+    ls.set('go585_toys', n);
+  }
+  // Одни и те же результаты за один показ страницы читаем из базы один раз (ёлка + список заданий)
+  const MR = new Map(), oldMR = myResults;
+  myResults = function (col, me) { const k = col + '|' + me.name + '|' + me.city; if (!MR.has(k)) { const p = oldMR(col, me); p.catch(() => MR.delete(k)); MR.set(k, p); } return MR.get(k); };
+  const oldDraw = draw;
+  draw = async function () { MR.clear(); await oldDraw(); drawTeaser(); await drawMyTree(); };
+})();
+// ===== /НОВОГОДНЕЕ (11.12) =====
 ls.set('go585_tab', 'tr'); // каждый вход — с «Заданий»: там тест и тренажёры
 draw();
 </script>
