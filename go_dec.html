@@ -184,6 +184,7 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
 .treebox .kick { font-size: 12px; font-weight: 700; color: #e9cf95; text-transform: uppercase; letter-spacing: .08em; }
 .treebox .tt { color: #f6dc9a; font-size: 17px; font-weight: 800; margin: 3px 0 0; line-height: 1.25; }
 .treebox svg { width: 150px; height: auto; display: block; }
+.treebox.shop { grid-template-columns: 1fr; text-align: center; padding: 12px 14px; } .treebox.shop svg { width: 100%; max-width: 340px; margin: 4px auto; } /* 11.12-вечер: ёлка магазина — крупно, подпись под ёлкой */
 .treebox .toys { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
 .treebox .toys span { font-size: 12.5px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(240,199,94,.18); color: #f6e7c1; border: 1px solid rgba(240,199,94,.45); }
 .treebox .hint2 { font-size: 13px; color: rgba(255,240,220,.75); margin-top: 8px; }
@@ -250,6 +251,164 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
 </div>
 <script>window.GO_GROUP = 'dec'; // 7.12: только декабрьские магазины (stores.js)</script>
 <script src="stores.js"></script>
+<script>
+// ===== НОВОГОДНЕЕ (11.12-вечер): ёлка-открытка с городом — та же, что «Ёлки магазинов» на дашборде (копия блока из dashboard_v2.html). После праздников убрать.
+/* ===== 11.12 НОВОГОДНЕЕ: ёлка-открытка (11.12-7, бирюзовая) + достопримечательность города (для «Ёлок магазинов») ===== */
+(function () {
+  // детерминированный «рандом», чтобы хвоя у всех ёлок была одинаковая
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const f = v => Math.round(v * 10) / 10;
+
+  // ---------- 11.12-7: ёлка как на советской открытке — бирюзовая, ярусы с висящими лапами ----------
+  const TIERS = [[30, 60, 17], [42, 78, 26], [56, 97, 35], [72, 118, 45], [90, 140, 55], [108, 163, 66]];
+  function tier(top, bot, half, ti) {
+    // силуэт яруса: бока чуть вогнуты, низ — висящие острые лапы
+    const tips = 5 + ti * 2, L = 100 - half, R = 100 + half;
+    let d = `M100 ${top} Q${f(100 - half * .35)} ${f(top + (bot - top) * .55)} ${L - 3} ${bot + 3}`;
+    const edge = [];
+    for (let k = 0; k <= tips; k++) {
+      const x = L + (R - L) * k / tips, sag = (1 - ((x - 100) / half) ** 2) * 3;
+      edge.push([x, bot + sag]);
+    }
+    for (let k = 0; k < tips; k++) { // округлые висящие лапы
+      const [x0, y0] = edge[k], [x1, y1] = edge[k + 1], mx = (x0 + x1) / 2, drop = 4 + rnd() * 2.5, lean = (mx - 100) / half * 1.5;
+      d += ` C${f(x0 + 1)} ${f(y0 + drop * 1.2)} ${f(mx + lean - 3)} ${f((y0 + y1) / 2 + drop)} ${f(mx + lean)} ${f((y0 + y1) / 2 + drop)} C${f(mx + lean + 3)} ${f((y0 + y1) / 2 + drop)} ${f(x1 - 1)} ${f(y1 + drop * 1.2)} ${f(x1)} ${f(y1)}`;
+    }
+    d += ` L${R + 3} ${bot + 3} Q${f(100 + half * .35)} ${f(top + (bot - top) * .55)} 100 ${top} Z`;
+    let g = `<path d="${d}" fill="url(#nyTeal)" stroke="#0b4c52" stroke-width="1.1" stroke-linejoin="round"/>`;
+    // штрихи хвои: дуги от ствола к лапам — тёмные, по краям светлые иголки
+    for (let y = top + 8; y < bot - 2; y += 6) {
+      const w = (y - top) / (bot - top) * half;
+      for (let s = -1; s <= 1; s += 2) {
+        const x2 = 100 + s * w * (.7 + rnd() * .2);
+        g += `<path d="M${f(100 + s * 2)} ${f(y - 5)} Q${f(100 + s * w * .45)} ${f(y - 2)} ${f(x2)} ${f(y + 3)}" fill="none" stroke="#136a6c" stroke-width=".9" opacity=".8"/>`;
+      }
+    }
+    // светлый блик внутри каждой лапы (не выходит за край)
+    edge.slice(0, -1).forEach(([x], k) => { const mx = (x + edge[k + 1][0]) / 2 + (mx0 => 0)(); g += `<path d="M${f(mx - 3)} ${f(bot - 3)} Q${f(mx)} ${f(bot + 2)} ${f(mx + 3)} ${f(bot - 3)}" fill="none" stroke="#7fdccf" stroke-width="1" stroke-linecap="round" opacity=".7"/>`; });
+    // тёмные «зубчики» внутри — как штрих на открытке
+    for (let k = 0; k < 4 + ti * 2; k++) {
+      const x = 100 + (rnd() - .5) * half * 1.5, y = top + (bot - top) * (.45 + rnd() * .45);
+      g += `<path d="M${f(x)} ${f(y)} l-2 3 l2 -1 l2 3" fill="none" stroke="#0e5a5e" stroke-width=".8" opacity=".7"/>`;
+    }
+    return g;
+  }
+  function needles() { seed = 7; return TIERS.map((t, i) => tier(t[0], t[1], t[2], i)).join(''); }
+
+  // ---------- игрушки как на открытке: розовые и красные звёзды, белые ромбы-сосульки ----------
+  const STAR5 = (cx, cy, r) => { let p = ''; for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; p += (k ? 'L' : 'M') + f(cx + Math.cos(a) * rr) + ' ' + f(cy + Math.sin(a) * rr); } return p + 'Z'; };
+  function toyStar(cx, cy, r, col, dark) {
+    return `<path d="${STAR5(cx, cy, r)}" fill="${col}" stroke="${dark}" stroke-width="1" stroke-linejoin="round"/><path d="${STAR5(cx, cy, r * .5)}" fill="#fff" opacity=".35"/>`;
+  }
+  const diamond = (cx, cy, w, h) => `<path d="M${cx} ${cy - h} L${cx + w} ${cy} L${cx} ${cy + h} L${cx - w} ${cy} Z" fill="#f6f9fc" stroke="#33515a" stroke-width=".9"/><path d="M${cx} ${cy - h} L${cx} ${cy + h} L${cx - w} ${cy} Z" fill="#dfe8ee"/>`;
+  function toys() {
+    return toyStar(104, 100, 8.5, '#f0a3b6', '#9c2d48') + toyStar(78, 147, 9.5, '#f0a3b6', '#9c2d48') + toyStar(128, 150, 9.5, '#d9343f', '#7a1420') +
+      toyStar(118, 124, 7, '#f0a3b6', '#9c2d48') +
+      diamond(58, 142, 3.5, 7) + diamond(132, 98, 3.5, 7) + diamond(70, 126, 3.5, 7) + diamond(104, 150, 4, 8) + diamond(148, 136, 3.5, 7) + diamond(96, 72, 3, 6) +
+      `<path d="M136 109 l2.5 6 l-2.5 3 l-2.5 -3 Z" fill="#e0283a" stroke="#7a1420" stroke-width=".5"/>`;
+  }
+
+  // ---------- достопримечательности: тёмный силуэт с золотой обводкой и тёплыми окнами ----------
+  const S = 'fill="#3a0e1b" stroke="#e9cf95" stroke-width="1" stroke-linejoin="round"';
+  const W = (x, y, w = 2, h = 3) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#ffcf6b" opacity=".9"/>`;
+  const onion = (cx, by, r, col = '#d9a93a') => `<path d="M${cx - r} ${by} Q${cx - r - 1} ${by - r * 1.2} ${cx} ${by - r * 2.2} Q${cx + r + 1} ${by - r * 1.2} ${cx + r} ${by} Z" fill="${col}" stroke="#e9cf95" stroke-width=".6"/><path d="M${cx} ${by - r * 2.2} v-4" stroke="#e9cf95" stroke-width=".7"/>`;
+  const water = y => `<rect x="0" y="${y}" width="200" height="${190 - y}" fill="#3a0c19"/><path d="M8 ${y + 4} h20 M40 ${y + 8} h26 M140 ${y + 5} h22 M170 ${y + 10} h18 M90 ${y + 12} h16" stroke="#e9cf95" stroke-width=".6" opacity=".5"/>`;
+  const L = {
+    // Казань: башня Сююмбике (слева) и мечеть Кул-Шариф (справа)
+    'Казань': () => `<path d="M0 150 H200 V172 H0 Z" ${S}/>` +
+      `<path d="M14 150 V118 H34 V150 Z M17 118 V100 H31 V118 Z M19 100 V86 H29 V100 Z M21 86 V76 H27 V86 Z M22 76 L24 40 L26 76 Z" ${S}/>${W(22, 124)}${W(23, 104)}${W(23, 90)}` +
+      `<path d="M150 150 V122 H190 V150 Z" ${S}/><path d="M156 122 Q170 92 184 122 Z" fill="#2d7a6a" stroke="#e9cf95" stroke-width=".7"/>${W(158, 132)}${W(167, 132)}${W(176, 132)}` +
+      [146, 158, 182, 194].map(x => `<path d="M${x - 2} 150 V84 L${x} 64 L${x + 2} 84 V150 Z" ${S}/><path d="M${x - 3} 100 h6" stroke="#e9cf95" stroke-width=".7"/>`).join(''),
+    // Уфа: мечеть Ляля-Тюльпан — два минарета-бутона
+    'Уфа': () => `<path d="M0 154 H200 V172 H0 Z" ${S}/>` +
+      `<path d="M150 154 V128 L170 112 L190 128 V154 Z" ${S}/>${W(162, 136)}${W(170, 136)}${W(178, 136)}` +
+      [[16, 52], [184, 60]].map(([x, top]) => `<path d="M${x - 3} 154 V${top + 22} H${x + 3} V154 Z" ${S}/><path d="M${x} ${top} Q${x - 9} ${top + 10} ${x - 5} ${top + 22} H${x + 5} Q${x + 9} ${top + 10} ${x} ${top} Z" fill="#2d7a6a" stroke="#e9cf95" stroke-width=".7"/><path d="M${x} ${top} v-6" stroke="#e9cf95" stroke-width=".8"/><circle cx="${x}" cy="${top - 7}" r="1.3" fill="none" stroke="#e9cf95" stroke-width=".6"/>`).join(''),
+    // Самара: стела «Ладья» на берегу Волги
+    'Самара': () => water(158) + `<path d="M0 158 H60 V150 H0 Z" ${S}/>` +
+      `<path d="M176 158 L180 70 L184 158 Z" ${S}/><path d="M168 70 Q180 64 192 70 L188 76 H172 Z" ${S}/><path d="M180 70 V34 Q192 46 190 66 Z" fill="#d9a93a" stroke="#e9cf95" stroke-width=".6"/><path d="M180 38 Q170 50 172 64 L180 66 Z" fill="#b8862c" stroke="#e9cf95" stroke-width=".6"/>` +
+      `<path d="M10 150 V128 H40 V150 Z M22 128 V112 H28 V128 Z M25 112 V98" ${S}/>${W(16, 136)}${W(30, 136)}`,
+    // СПб: шпиль Петропавловского собора и разведённый мост
+    'СПб, Балканская, 5': () => water(160) +
+      `<path d="M0 160 V140 H34 V160 Z" ${S}/><path d="M10 140 V112 H24 V140 Z" ${S}/><path d="M12 112 V100 H22 V112 Z" ${S}/><path d="M15 100 L17 30 L19 100 Z" fill="#d9a93a" stroke="#e9cf95" stroke-width=".6"/><path d="M17 30 v-6 M14 26 h6" stroke="#e9cf95" stroke-width=".8"/>${W(15, 118)}${W(6, 146)}${W(26, 146)}` +
+      `<path d="M150 160 V150 H200 V160 Z" ${S}/><path d="M150 150 L176 108 L180 110 L156 150 Z" ${S}/><path d="M200 150 L186 120 L190 118 L200 140 Z" ${S}/><path d="M152 150 V160 M198 150 V160" stroke="#e9cf95" stroke-width=".8"/>`,
+    // Пермь: колокольня Спасо-Преображенского собора и мост через Каму
+    'Пермь': () => water(160) +
+      `<path d="M0 160 V138 H38 V160 Z" ${S}/><path d="M12 138 V108 H28 V138 Z M14 108 V88 H26 V108 Z M16 88 V74 H24 V88 Z" ${S}/><path d="M18 74 L20 36 L22 74 Z" fill="#d9a93a" stroke="#e9cf95" stroke-width=".6"/>${W(18, 114)}${W(19, 94)}${W(5, 146)}${W(30, 146)}` +
+      `<path d="M140 150 H200 V154 H140 Z" ${S}/>` + [150, 170, 190].map(x => `<path d="M${x - 10} 150 Q${x} 136 ${x + 10} 150" fill="none" stroke="#e9cf95" stroke-width="1"/><path d="M${x - 10} 154 V160" stroke="#e9cf95" stroke-width="1"/>`).join(''),
+    // Мурманск: ледокол «Ленин» и северное сияние
+    'Мурманск': () => `<path d="M0 40 Q40 20 80 38 T160 30 T210 36" fill="none" stroke="#5dffa8" stroke-width="6" opacity=".55"/><path d="M-5 54 Q50 34 100 50 T205 44" fill="none" stroke="#7fd3ff" stroke-width="3.5" opacity=".5"/>` + water(160) +
+      `<path d="M0 160 L10 140 L22 150 L34 132 L48 160 Z" ${S}/>` +
+      `<path d="M140 160 L146 148 H198 L196 160 Z" fill="#3b0c18" stroke="#e9cf95" stroke-width=".8"/><path d="M150 148 V138 H186 V148 Z" fill="#f3e3c3" stroke="#e9cf95" stroke-width=".6"/><path d="M156 138 V130 H178 V138 Z" fill="#f3e3c3" stroke="#e9cf95" stroke-width=".6"/><path d="M164 130 V122 H170 V130 Z" fill="#c41e3a" stroke="#e9cf95" stroke-width=".6"/><path d="M182 138 V118 M182 118 L194 124" stroke="#e9cf95" stroke-width=".8"/>${W(153, 141, 2, 2)}${W(158, 141, 2, 2)}${W(163, 141, 2, 2)}${W(168, 141, 2, 2)}${W(173, 141, 2, 2)}${W(178, 141, 2, 2)}`,
+    // Петрозаводск: многоглавая церковь в стиле Кижей и Онежское озеро
+    'Петрозаводск': () => water(162) +
+      `<path d="M4 162 V136 L22 124 L40 136 V162 Z" ${S}/><path d="M12 124 V106 H32 V124 Z M16 106 V90 H28 V106 Z M19 90 V76 H25 V90 Z" ${S}/>` +
+      [[22, 76, 4], [11, 124, 2.6], [33, 124, 2.6], [15, 106, 2.6], [29, 106, 2.6], [18, 90, 2.2], [26, 90, 2.2], [6, 136, 2.2], [38, 136, 2.2]].map(([x, y, r]) => onion(x, y, r, '#c9b48a')).join('') + W(20, 140) +
+      [168, 182, 194].map((x, i) => `<path d="M${x} ${162 - i * 0} L${x - 7} 162 L${x} ${126 + i * 6} L${x + 7} 162 Z" ${S}/>`).join(''),
+    // Тюмень, Лагунова: Мост влюблённых через Туру
+    'Тюмень, Лагунова': () => water(158) +
+      `<path d="M0 142 H200 V148 H0 Z" ${S}/>` + [20, 60, 140, 180].map(x => `<path d="M${x - 18} 142 Q${x} 116 ${x + 18} 142" fill="none" stroke="#e9cf95" stroke-width="1.2"/>` + [-12, -6, 0, 6, 12].map(d => `<path d="M${x + d} 142 V${f(142 - (1 - (d / 18) ** 2) * 24 + 1)}" stroke="#e9cf95" stroke-width=".5"/>`).join('')).join('') +
+      [4, 196].map(x => `<path d="M${x} 148 V158" stroke="#e9cf95" stroke-width="1.5"/>`).join('') + `<circle cx="6" cy="138" r="1.6" fill="#ffcf6b"/><circle cx="194" cy="138" r="1.6" fill="#ffcf6b"/>`,
+    // Тюмень, Ленина: Знаменский собор
+    'Тюмень, Ленина': () => `<path d="M0 156 H200 V172 H0 Z" ${S}/>` +
+      `<path d="M4 156 V126 H42 V156 Z" ${S}/><path d="M14 126 Q23 104 32 126 Z" ${S}/>${onion(23, 110, 4)}${W(10, 134)}${W(22, 134)}${W(34, 134)}` +
+      `<path d="M160 156 V112 H184 V156 Z M164 112 V92 H180 V112 Z M167 92 V78 H177 V92 Z" ${S}/>${onion(172, 78, 3.6)}${W(170, 120)}${W(171, 98)}<path d="M184 156 V134 H198 V156 Z" ${S}/>`
+  };
+
+  // шары-сотрудники: оранжевые и голубые, как на открытке
+  const BALL = ['#f08a2c', '#4a9be0', '#e8572e', '#7fc1f0', '#f2b632', '#3f7fd0', '#ff9f4a'];
+  const POS = [[100, 54], [90, 84], [114, 80], [100, 116], [80, 92], [124, 108], [64, 112], [140, 120], [88, 132], [116, 136], [58, 152], [146, 156]];
+
+  // гирлянда-лампочки по дугам (для ёлок на go_dec — без звёзд и ромбов, только шары)
+  function garland() {
+    const arcs = [[52, 62, 15], [70, 88, 24], [90, 110, 33], [110, 134, 43], [132, 156, 52]], C = ['#ffd36b', '#ff6b6b', '#7fd3ff', '#fff3c4', '#9dff7a'];
+    let g = '', k = 0;
+    arcs.forEach(([y0, y1, half], i) => {
+      const dir = i % 2 ? 1 : -1, x0 = 100 - half * dir, x1 = 100 + half * dir;
+      let d = '';
+      for (let t = 0; t <= 1.0001; t += .1) { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 6; d += (t ? ' L' : 'M') + f(x) + ' ' + f(y); }
+      g += `<path d="${d}" fill="none" stroke="#0b3f44" stroke-width=".6"/>`;
+      for (let t = .05; t < 1; t += .15) { const x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t + Math.sin(t * Math.PI) * 6, c = C[k++ % C.length]; g += `<circle cx="${f(x)}" cy="${f(y + 1.5)}" r="3.2" fill="${c}" opacity=".25"/><circle cx="${f(x)}" cy="${f(y + 1.5)}" r="1.7" fill="${c}"/>`; }
+    });
+    return g;
+  }
+  window.NY_DEFS = function () {
+    let rays = '';
+    for (let k = 0; k < 32; k++) {
+      const a = k / 32 * Math.PI * 2, a1 = a - .05, a2 = a + .05, R = k % 2 ? 44 : 60;
+      rays += `<path d="M100 24 L${f(100 + Math.cos(a1) * R)} ${f(24 + Math.sin(a1) * R)} L${f(100 + Math.cos(a2) * R)} ${f(24 + Math.sin(a2) * R)} Z" fill="${k % 2 ? '#f2c14e' : '#e8742a'}"/>`;
+    }
+    return `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="nyTeal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46b8b0"/><stop offset=".55" stop-color="#2a9a95"/><stop offset="1" stop-color="#1a7a7a"/></linearGradient>
+      ${BALL.map((c, i) => `<radialGradient id="nyB${i}" cx=".35" cy=".32" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".2" stop-color="${c}"/><stop offset=".85" stop-color="${c}"/><stop offset="1" stop-color="#5a2a10"/></radialGradient>`).join('')}
+      <radialGradient id="nyGlow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nyRayF" cx="100" cy="24" r="60" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="nyRayM"><rect width="200" height="190" fill="url(#nyRayF)"/></mask>
+      <g id="nyRays" mask="url(#nyRayM)">${rays}</g>
+      <g id="nyFir"><path d="M95 160 h10 v14 h-10 Z" fill="#5a3418"/>${needles()}${toys()}</g>
+      <g id="nyFirPlain"><path d="M95 160 h10 v14 h-10 Z" fill="#5a3418"/>${needles()}${garland()}</g></defs></svg>`;
+  };
+
+  // n — сколько сотрудников (шаров), lit — сколько прошли, star — все прошли
+  // go_dec: o.plain — ёлка без звёзд и ромбов (только гирлянда и шары), o.pos/o.r — свои места и размер шаров, o.fresh — шар, который только что появился
+  window.NY_TREE = function (store, n, lit, star, o = {}) {
+    let b = ''; const PS = o.pos || POS, r = o.r || 7, q = r / 7;
+    for (let i = 0; i < Math.min(n, PS.length); i++) {
+      const [x, y] = PS[i];
+      b += i < lit
+        ? `<g class="${o.fresh === i ? 'toy new' : ''}"><path d="M${x} ${f(y - r - 1)} v${f(-3 * q)}" stroke="#e9cf95" stroke-width=".6"/><rect x="${f(x - 1.8 * q)}" y="${f(y - r - 2.4 * q)}" width="${f(3.6 * q)}" height="${f(2.4 * q)}" rx=".5" fill="#e9cf95"/><circle cx="${x}" cy="${y}" r="${r}" fill="url(#nyB${i % BALL.length})" stroke="#6a2a0e" stroke-width=".5"/><ellipse cx="${f(x - 2 * q)}" cy="${f(y - 2.4 * q)}" rx="${f(2 * q)}" ry="${f(1.2 * q)}" fill="#fff" opacity=".85" transform="rotate(-30 ${f(x - 2 * q)} ${f(y - 2.4 * q)})"/></g>`
+        : `<g><rect x="${f(x - 1.5 * q)}" y="${f(y - r - 1.6 * q)}" width="${f(3 * q)}" height="${f(1.8 * q)}" rx=".5" fill="#cfe9e6" opacity=".8"/><circle cx="${x}" cy="${y}" r="${f(r - .4)}" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.3" stroke-dasharray="2.2 1.5"/></g>`;
+    }
+    const P = 'M100 6 L105.5 19 L119.5 19.5 L108.5 28 L112.5 42 L100 34 L87.5 42 L91.5 28 L80.5 19.5 L94.5 19 Z';
+    const st = star
+      ? `<circle cx="100" cy="24" r="24" fill="url(#nyGlow)"/><path d="${P}" fill="#d8262e" stroke="#f6d27a" stroke-width="2.4" stroke-linejoin="round"/><path d="M100 6 L100 34 L87.5 42 L91.5 28 L80.5 19.5 L94.5 19 Z" fill="#f2534f"/><path d="M100 24 L119.5 19.5 M100 24 L112.5 42 M100 24 L87.5 42 M100 24 L80.5 19.5 M100 24 L100 6" stroke="#8e1018" stroke-width=".7"/>`
+      : `<path d="${P}" fill="#6a1c24" stroke="#b08a4a" stroke-width="1.8" stroke-linejoin="round"/><path d="M100 6 L100 34 L87.5 42 L91.5 28 L80.5 19.5 L94.5 19 Z" fill="#7e2a30"/>`;
+    const land = L[store] ? L[store]() : '';
+    return `<svg viewBox="0 0 200 190" aria-hidden="true"><use href="#nyRays" opacity="${star ? .9 : .45}"/>${land}<ellipse cx="100" cy="176" rx="72" ry="8" fill="#f3e9e6" opacity=".85"/><use href="${o.plain ? '#nyFirPlain' : '#nyFir'}"/>${b}<g class="star ${star ? 'on' : ''}">${st}</g></svg>`;
+  };
+  window.NY_LAND = s => L[s] ? L[s]() : '';
+})();
+// Кто должен учиться: ПК и ДМ, которые работают (Персонал 09.12.2026) — тот же список, что в дашборде. Меняется состав — править в обоих файлах.
+window.NY_STAFF = {"СПб, Балканская, 5": ["Курнакова Ольга", "Макарова Екатерина", "Цошко Юлия", "Крымова Виктория", "Крячек Екатерина"], "Казань": ["Боброва Лилия", "Паливода Жанна", "Каримова Александра", "Шарапова Ангелина", "Пыркова София", "Сафина Лия"], "Тюмень, Ленина": ["Королёва Виктория", "Новикова Александра", "Ковалева Елена", "Соколова Ксенья", "Черных Елизавета"], "Тюмень, Лагунова": ["Бельмесова Амина", "Новоселова Ксения", "Пузырёва Маргарита", "Шелковская Алёна", "Гладышева Олеся", "Левенец Виктория", "Горчакова Татьяна"], "Самара": ["Синютина Марина", "Купкина Анна", "Кленина Дарья", "Слиж Виктория", "Арсентьева Александра"], "Пермь": ["Гладких Ирина", "Вдовина Дарья", "Жманкова Наталья", "Фазлиахметова Софья", "Обухова Анастасия", "Дрига София", "Серебренникова Софья"], "Уфа": ["Аранцева Дарья", "Войцех Лилия", "Ильясова Азалия", "Иманаева Яна", "Косолапова Виктория"], "Петрозаводск": ["Быкова Мария", "Лисина Светлана"], "Мурманск": ["Родионова Кристина", "Денежкина Елена", "Берген Дарья", "Лысова Елена", "Молодцова Екатерина", "Новикова Анастасия"]};
+</script>
 <script>
 // ДЕКАБРЬ 2026, новые магазины (7–31.12). Расписание. Даты включительно (ГГГГ-ММ-ДД). Меняется только здесь (и в SCHED дашборда).
 // only / except — тренажёр только для этих магазинов / для всех, кроме них.
@@ -391,20 +550,34 @@ function sameName(a, b) {
   if (!s.every(w => l.some(v => lev1(w, v)))) return false;
   return s.length >= 2 || x.length === y.length;
 }
+// 11.12: записи коллекции читаем один раз за показ страницы — из них и «мои результаты», и ёлка магазина (чтений базы не больше)
+const RAWC = new Map();
+function rawCol(col) {
+  if (!RAWC.has(col)) {
+    const p = (async () => {
+      const rows = []; let tok = '';
+      do {
+        const r = await fetch(BASE + col + '/items?pageSize=300&key=' + KEY + (tok ? '&pageToken=' + tok : ''));
+        const j = await r.json(); if (j.error) throw new Error(j.error.message);
+        (j.documents || []).forEach(d => {
+          const f = d.fields || {}, v = k => f[k] ? (f[k].stringValue ?? f[k].integerValue ?? f[k].doubleValue) : null;
+          if ((v('date') || '') < START) return; // только декабрьская программа
+          rows.push({ nm: v('user_name'), c: v('city'), p: +v('percent') || 0 });
+        });
+        tok = j.nextPageToken;
+      } while (tok);
+      return rows;
+    })();
+    p.catch(() => RAWC.delete(col)); RAWC.set(col, p);
+  }
+  return RAWC.get(col);
+}
 async function myResults(col, me) {
-  const out = []; let tok = '';
-  do {
-    const r = await fetch(BASE + col + '/items?pageSize=300&key=' + KEY + (tok ? '&pageToken=' + tok : ''));
-    const j = await r.json(); if (j.error) throw new Error(j.error.message);
-    (j.documents || []).forEach(d => {
-      const f = d.fields || {}, v = k => f[k] ? (f[k].stringValue ?? f[k].integerValue ?? f[k].doubleValue) : null;
-      const nm = v('user_name'), c = v('city');
-      if ((v('date') || '') < START) return; // только декабрьская программа
-      if (c === me.city && sameName(nm, me.name)) out.push({ p: +v('percent') || 0 });
-      else if (toks(nm).length >= 2 && toks(me.name).length >= 2 && sameName(nm, me.name)) out.push({ p: +v('percent') || 0, city: c });
-    });
-    tok = j.nextPageToken;
-  } while (tok);
+  const out = [];
+  (await rawCol(col)).forEach(({ nm, c, p }) => {
+    if (c === me.city && sameName(nm, me.name)) out.push({ p });
+    else if (toks(nm).length >= 2 && toks(me.name).length >= 2 && sameName(nm, me.name)) out.push({ p, city: c });
+  });
   return out;
 }
 function card(t, k, big) {
@@ -537,20 +710,9 @@ logVisit('open');
   // Моя ёлка: игрушка за каждый пройденный тренажёр, звезда — когда пройдено всё
   const TOY = [{ x: 108, y: 112, c: '#c41e3a' }, { x: 160, y: 150, c: '#e8b04a' }, { x: 98, y: 190, c: '#3f8fcf' }, { x: 172, y: 214, c: '#8e44ad' }];
   const LIGHTS = [[132, 70], [150, 96], [116, 138], [146, 128], [176, 176], [124, 166], [84, 214], [140, 236], [196, 238], [112, 240]];
-  function treeSvg(n, fresh) {
-    const all = n >= TOY.length;
-    let s = `<svg viewBox="0 0 270 290" aria-hidden="true">`;
-    s += `<polygon class="star ${all ? 'on' : ''}" points="135,14 141,31 159,31 145,42 150,60 135,49 120,60 125,42 111,31 129,31" fill="${all ? '#ffd34d' : '#e9e2cf'}" stroke="${all ? '#c99a12' : '#cdbf9c'}" stroke-width="1.5"/>`;
-    s += `<path d="M135 46 L92 112 Q135 122 178 112 Z" fill="#1f6b3a"/><path d="M135 86 L72 172 Q135 186 198 172 Z" fill="#1a5c32"/><path d="M135 140 L52 248 Q135 266 218 248 Z" fill="#164f2b"/>`;
-    s += `<path d="M98 110 Q135 128 172 106 M80 168 Q135 192 190 162 M62 244 Q135 270 208 236" fill="none" stroke="#f0c75e" stroke-width="2" stroke-dasharray="2 5" stroke-linecap="round"/>`;
-    s += `<rect x="124" y="254" width="22" height="22" fill="#6b3f22"/>`;
-    LIGHTS.forEach(([x, y], i) => s += `<circle cx="${x}" cy="${y}" r="4" fill="${['#ffd36b', '#ff6b6b', '#7fd3ff', '#fff3c4'][i % 4]}"/>`);
-    TOY.forEach((t, i) => {
-      if (i < n) s += `<g class="toy ${fresh === i ? 'new' : ''}"><line x1="${t.x}" y1="${t.y - 27}" x2="${t.x}" y2="${t.y - 17}" stroke="#c99a12" stroke-width="1.5"/><rect x="${t.x - 6}" y="${t.y - 21}" width="12" height="7" rx="1.5" fill="#d9b45a"/><circle cx="${t.x}" cy="${t.y}" r="17" fill="${t.c}"/><path d="M${t.x - 17} ${t.y} Q${t.x} ${t.y + 8} ${t.x + 17} ${t.y}" stroke="#fff" stroke-width="1.6" fill="none" opacity=".75"/><circle cx="${t.x - 6}" cy="${t.y - 6}" r="4.5" fill="#fff" opacity=".7"/></g>`;
-      else s += `<circle cx="${t.x}" cy="${t.y}" r="15" fill="none" stroke="#d9c08a" stroke-width="2" stroke-dasharray="4 4"/>`;
-    });
-    return s + `</svg>`;
-  }
+  // 11.12-вечер (Виталий): «Моя ёлка» — та же бирюзовая ёлка-открытка, что «Ёлка магазина», без звёзд и ромбов: гирлянда и 4 крупных шара (по заданию), звезда — за все 4
+  const MYPOS = [[100, 66], [118, 100], [82, 118], [110, 146]];
+  function treeSvg(n, fresh, city) { return NY_TREE(city, TOY.length, n, n >= TOY.length, { plain: 1, pos: MYPOS, r: 10.5, fresh }); }
   // Хлопушка с конфетти
   window.hlop = function (title, sub) {
     const c = $('hlop'), x = c.getContext('2d'), W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
@@ -596,22 +758,53 @@ logVisit('open');
   }
   async function drawMyTree() {
     let box = $('myTree'); if (!box) { box = document.createElement('div'); box.id = 'myTree'; $('viewTr').insertBefore(box, $('teaser')); }
-    const me = ls.get('go585_me'); if (!me) { box.innerHTML = ''; return; }
+    const me = ls.get('go585_me'); if (!me) { box.innerHTML = ''; if ($('shopTree')) $('shopTree').innerHTML = ''; return; }
+    if (!document.getElementById('nyDefs')) { const dd = document.createElement('div'); dd.id = 'nyDefs'; dd.innerHTML = NY_DEFS(); document.body.appendChild(dd); }
     const cols = T.filter(t => t.col && day(t.from) <= today);
     const done = [];
     const self = ls.get('go585_self') || {};
     for (const t of cols) { if (t.col === 'test' && self[t.u]) { done.push(t); continue; } try { if ((await myResults(t.col, me)).length) done.push(t); } catch (e) {} } // входной тест: отметка «я прошёл(а)» тоже считается, как в списке заданий
     const n = done.length, prev = ls.get('go585_toys') || 0;
-    box.innerHTML = `<div class="treebox">${treeSvg(n, n > prev ? n - 1 : -1)}<div><div class="kick">🎄 Моя ёлка</div><div class="tt">${n ? (n >= TOY.length ? 'Ёлка наряжена — звезда горит!' : 'Игрушек на ёлке: ' + n) : 'Пока без игрушек'}</div><div class="toys">${done.map(t => `<span>${t.i} ${esc(t.n)}</span>`).join('')}</div><div class="hint2">${n >= TOY.length ? 'Вы прошли всё — с наступающим!' : 'Пройдите задание — появится новая игрушка.'}</div></div></div>`;
+    box.innerHTML = `<div class="treebox">${treeSvg(n, n > prev ? n - 1 : -1, me.city)}<div><div class="kick">🎄 Моя ёлка</div><div class="tt">${n ? (n >= TOY.length ? 'Ёлка наряжена — звезда горит!' : 'Игрушек на ёлке: ' + n) : 'Пока без игрушек'}</div><div class="toys">${done.map(t => `<span>${t.i} ${esc(t.n)}</span>`).join('')}</div><div class="hint2">${n >= TOY.length ? 'Вы прошли всё — с наступающим!' : 'Пройдите задание — появится новая игрушка.'}</div></div></div>`;
     if (n >= TOY.length || (today >= day(CARD_FROM) && today <= day(CARD_TO))) { const b = document.createElement('button'); b.className = 'pcBtn'; b.textContent = '🎁 Ваша новогодняя открытка'; b.onclick = () => openCard(me, done); box.querySelector('.treebox > div:last-child').appendChild(b); }
+    drawShopTree(me);
     if (n > prev) setTimeout(() => hlop(n >= TOY.length ? '⭐ Звезда на вашей ёлке!' : '🎉 Новая игрушка на вашей ёлке!', done[n - 1] ? done[n - 1].n + ' — пройдено' : ''), 400);
     ls.set('go585_toys', n);
+  }
+  // ===== 11.12-вечер: ёлка своего магазина (Виталий 11.12: шар = одно пройденное задание сотрудника; 7 человек × 4 задания = 28 шаров — пусть 28).
+  // Сотрудники — NY_STAFF (ПК и ДМ по Персоналу). Шаров = сотрудники × открытые задания; зажжённые не гаснут, новое задание — новые пустые шары. Без фамилий.
+  function staffIsMe(staffName, nm) { const t = toks(nm); return toks(staffName).every(w => t.some(x => lev1(w, x))); }
+  function autoPos(N) { // шары по ярусам ёлки, равномерно; чем больше шаров, тем мельче
+    const r = N <= 8 ? 8 : N <= 14 ? 6.6 : N <= 20 ? 5.6 : 4.8;
+    for (let d = 2 * r + 5; d > 8; d -= .5) {
+      const pts = []; let row = 0;
+      for (let y = 56; y <= 156; y += d * .88, row++) { const w = (y - 30) / 133 * 62 - r - 2; for (let x = 100 - w + (row % 2 ? d / 2 : 0); x <= 100 + w + .01; x += d) pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]); }
+      if (pts.length >= N) { const out = []; for (let k = 0; k < N; k++) out.push(pts[Math.round(k * (pts.length - 1) / Math.max(1, N - 1))]); return { pos: out, r }; }
+    }
+    return { pos: [], r };
+  }
+  async function drawShopTree(me) {
+    let box = $('shopTree'); if (!box) { box = document.createElement('div'); box.id = 'shopTree'; $('myTree').after(box); }
+    const staff = (window.NY_STAFF || {})[me.city];
+    if (!staff || !window.NY_TREE) { box.innerHTML = ''; return; }
+    const ts = T.filter(t => t.col && day(t.from) <= today);
+    let rows;
+    try { rows = await Promise.all(ts.map(t => rawCol(t.col))); } catch (e) { box.innerHTML = ''; return; }
+    const meIn = staff.find(sn => staffIsMe(sn, me.name)), self = ls.get('go585_self') || {};
+    let lit = 0, mine = 0;
+    staff.forEach(sn => ts.forEach((t, k) => {
+      const ok = rows[k].some(r => r.c === me.city && staffIsMe(sn, r.nm)) || (sn === meIn && t.col === 'test' && self[t.u]); // входной тест: отметка «я прошёл(а)» на своём телефоне тоже считается
+      if (ok) { lit++; if (sn === meIn) mine++; }
+    }));
+    const n = staff.length * ts.length, star = n > 0 && lit >= n, a = autoPos(n);
+    box.innerHTML = `<div class="treebox shop"><div class="kick">🏬 Ёлка магазина · ${esc(me.city)}</div>${NY_TREE(me.city, n, lit, star, { plain: 1, pos: a.pos, r: a.r })}<div class="tt">У магазина ${lit} ${plural(lit, 'игрушка', 'игрушки', 'игрушек').replace(/^\d+\s*/, '')} из ${n}</div>` +
+      `<div class="hint2">${star ? '⭐ Звезда горит — пройдено всё! С наступающим!' : `Один шар — одно пройденное задание. Звезда загорится, когда вся команда пройдёт всё.`}${meIn && !star ? `<br>Ваших шаров здесь: ${mine} из ${ts.length}.` : ''}</div></div>`;
   }
   // Одни и те же результаты за один показ страницы читаем из базы один раз (ёлка + список заданий)
   const MR = new Map(), oldMR = myResults;
   myResults = function (col, me) { const k = col + '|' + me.name + '|' + me.city; if (!MR.has(k)) { const p = oldMR(col, me); p.catch(() => MR.delete(k)); MR.set(k, p); } return MR.get(k); };
   const oldDraw = draw;
-  draw = async function () { MR.clear(); await oldDraw(); drawTeaser(); await drawMyTree(); };
+  draw = async function () { MR.clear(); RAWC.clear(); await oldDraw(); drawTeaser(); await drawMyTree(); };
 })();
 // ===== /НОВОГОДНЕЕ (11.12) =====
 ls.set('go585_tab', 'tr'); // каждый вход — с «Заданий»: там тест и тренажёры
