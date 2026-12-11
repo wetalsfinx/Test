@@ -371,6 +371,25 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
     });
     return g;
   }
+
+  // ===== НОВОГОДНЕЕ (11.12, 16:25): снег на ветках + снег падает за ёлкой (Виталий выбрал «А + Б»). o.snow в NY_TREE. После праздников убрать.
+  function snowCaps() { let g = ''; let sd = 3; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    TIERS.forEach(([top, bot, half], ti) => { const L = 100 - half + 4, R = 100 + half - 4, n = 5 + ti * 2, pts = [];
+      for (let k = 0; k <= n * 2; k++) { const x = L + (R - L) * k / (n * 2), sag = (1 - ((x - 100) / half) ** 2) * 3; pts.push([x, bot + sag - 1.5]); }
+      let d = `M${f(pts[0][0])} ${f(pts[0][1])}`; pts.forEach(([x, y], k) => { if (k) d += ` Q${f(x - (R - L) / (n * 4))} ${f(y - 3.2 - r() * 1.6)} ${f(x)} ${f(y - .6)}`; });
+      pts.slice().reverse().forEach(([x, y], k) => { d += ` L${f(x)} ${f(y + (k % 2 ? 2.2 + r() * 1.8 : 1))}`; });
+      g += `<path d="${d} Z" fill="#fff" stroke="#cfe6ee" stroke-width=".6" stroke-linejoin="round"/>`;
+      g += `<path d="M${f(100 - half * .3)} ${f(top + (bot - top) * .35)} q${f(half * .3)} -4 ${f(half * .6)} 0 q-${f(half * .3)} 2 -${f(half * .6)} 0Z" fill="#fff" opacity=".9"/>`;
+    });
+    return g + `<path d="M40 176 Q60 164 82 170 Q100 160 120 170 Q142 163 162 176 Z" fill="#fff" opacity=".95"/>`;
+  }
+  function snowFall() { let g = ''; let sd = 11; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+    const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let k = 0; k < 34; k++) { const x = f(r() * 200), d = f(5 + r() * 6), rr = f(.7 + r() * 1.3), b = f(-r() * d), dx = f((r() - .5) * 14), op = f(.55 + r() * .4), y0 = f(r() * 185);
+      g += still ? `<circle cx="${x}" cy="${y0}" r="${rr}" fill="#fff" opacity="${op}"/>`
+        : `<circle cx="${x}" cy="-5" r="${rr}" fill="#fff" opacity="${op}"><animate attributeName="cy" values="-5;190" dur="${d}s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="cx" values="${x};${f(+x + dx)};${x}" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></circle>`; }
+    return g;
+  }
   window.NY_DEFS = function () {
     let rays = '';
     for (let k = 0; k < 32; k++) {
@@ -384,7 +403,7 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
       <radialGradient id="nyRayF" cx="100" cy="24" r="60" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="nyRayM"><rect width="200" height="190" fill="url(#nyRayF)"/></mask>
       <g id="nyRays" mask="url(#nyRayM)">${rays}</g>
       <g id="nyFir"><path d="M95 160 h10 v14 h-10 Z" fill="#5a3418"/>${needles()}${toys()}</g>
-      <g id="nyFirPlain"><path d="M95 160 h10 v14 h-10 Z" fill="#5a3418"/>${needles()}${garland()}</g></defs></svg>`;
+      <g id="nyFirPlain"><path d="M95 160 h10 v14 h-10 Z" fill="#5a3418"/>${needles()}${garland()}</g><g id="nySnowCaps">${snowCaps()}</g><g id="nySnowFall">${snowFall()}</g></defs></svg>`;
   };
 
   // n — сколько сотрудников (шаров), lit — сколько прошли, star — все прошли
@@ -402,7 +421,7 @@ a.card.first { border: 2px solid #f0c75e; box-shadow: 0 0 0 4px rgba(240,199,94,
       ? `<circle cx="100" cy="24" r="24" fill="url(#nyGlow)"/><path d="${P}" fill="#d8262e" stroke="#f6d27a" stroke-width="2.4" stroke-linejoin="round"/><path d="M100 6 L100 34 L87.5 42 L91.5 28 L80.5 19.5 L94.5 19 Z" fill="#f2534f"/><path d="M100 24 L119.5 19.5 M100 24 L112.5 42 M100 24 L87.5 42 M100 24 L80.5 19.5 M100 24 L100 6" stroke="#8e1018" stroke-width=".7"/>`
       : `<path d="${P}" fill="#6a1c24" stroke="#b08a4a" stroke-width="1.8" stroke-linejoin="round"/><path d="M100 6 L100 34 L87.5 42 L91.5 28 L80.5 19.5 L94.5 19 Z" fill="#7e2a30"/>`;
     const land = L[store] ? L[store]() : '';
-    return `<svg viewBox="0 0 200 190" aria-hidden="true"><use href="#nyRays" opacity="${star ? .9 : .45}"/>${land}<ellipse cx="100" cy="176" rx="72" ry="8" fill="#f3e9e6" opacity=".85"/><use href="${o.plain ? '#nyFirPlain' : '#nyFir'}"/>${b}<g class="star ${star ? 'on' : ''}">${st}</g></svg>`;
+    return `<svg viewBox="0 0 200 190" aria-hidden="true"><use href="#nyRays" opacity="${star ? .9 : .45}"/>${land}${o.snow ? '<use href="#nySnowFall"/>' : ''}<ellipse cx="100" cy="176" rx="72" ry="8" fill="#f3e9e6" opacity=".85"/><use href="${o.plain ? '#nyFirPlain' : '#nyFir'}"/>${o.snow ? '<use href="#nySnowCaps"/>' : ''}${b}<g class="star ${star ? 'on' : ''}">${st}</g></svg>`;
   };
   window.NY_LAND = s => L[s] ? L[s]() : '';
 })();
@@ -712,7 +731,7 @@ logVisit('open');
   const LIGHTS = [[132, 70], [150, 96], [116, 138], [146, 128], [176, 176], [124, 166], [84, 214], [140, 236], [196, 238], [112, 240]];
   // 11.12-вечер (Виталий): «Моя ёлка» — та же бирюзовая ёлка-открытка, что «Ёлка магазина», без звёзд и ромбов: гирлянда и 4 крупных шара (по заданию), звезда — за все 4
   const MYPOS = [[100, 66], [118, 100], [82, 118], [110, 146]];
-  function treeSvg(n, fresh, city) { return NY_TREE(city, TOY.length, n, n >= TOY.length, { plain: 1, pos: MYPOS, r: 10.5, fresh }); }
+  function treeSvg(n, fresh, city) { return NY_TREE(city, TOY.length, n, n >= TOY.length, { plain: 1, snow: 1, pos: MYPOS, r: 10.5, fresh }); }
   // Хлопушка с конфетти
   window.hlop = function (title, sub) {
     const c = $('hlop'), x = c.getContext('2d'), W = innerWidth, H = innerHeight, d = Math.min(devicePixelRatio || 1, 2);
@@ -797,7 +816,7 @@ logVisit('open');
       if (ok) { lit++; if (sn === meIn) mine++; }
     }));
     const n = staff.length * ts.length, star = n > 0 && lit >= n, a = autoPos(n);
-    box.innerHTML = `<div class="treebox shop"><div class="kick">🏬 Ёлка магазина · ${esc(me.city)}</div>${NY_TREE(me.city, n, lit, star, { plain: 1, pos: a.pos, r: a.r })}<div class="tt">У магазина ${lit} ${plural(lit, 'игрушка', 'игрушки', 'игрушек').replace(/^\d+\s*/, '')} из ${n}</div>` +
+    box.innerHTML = `<div class="treebox shop"><div class="kick">🏬 Ёлка магазина · ${esc(me.city)}</div>${NY_TREE(me.city, n, lit, star, { plain: 1, snow: 1, pos: a.pos, r: a.r })}<div class="tt">У магазина ${lit} ${plural(lit, 'игрушка', 'игрушки', 'игрушек').replace(/^\d+\s*/, '')} из ${n}</div>` +
       `<div class="hint2">${star ? '⭐ Звезда горит — пройдено всё! С наступающим!' : `Один шар — одно пройденное задание. Звезда загорится, когда вся команда пройдёт всё.`}${meIn && !star ? `<br>Ваших шаров здесь: ${mine} из ${ts.length}.` : ''}</div></div>`;
   }
   // Одни и те же результаты за один показ страницы читаем из базы один раз (ёлка + список заданий)
