@@ -539,7 +539,8 @@ logVisit('open');
     const me = ls.get('go585_me'); if (!me) { box.innerHTML = ''; return; }
     const cols = T.filter(t => t.col && day(t.from) <= today);
     const done = [];
-    for (const t of cols) { try { if ((await myResults(t.col, me)).length) done.push(t); } catch (e) {} }
+    const self = ls.get('go585_self') || {};
+    for (const t of cols) { if (t.col === 'test' && self[t.u]) { done.push(t); continue; } try { if ((await myResults(t.col, me)).length) done.push(t); } catch (e) {} } // входной тест: отметка «я прошёл(а)» тоже считается, как в списке заданий
     const n = done.length, prev = ls.get('go585_toys') || 0;
     box.innerHTML = `<div class="treebox">${treeSvg(n, n > prev ? n - 1 : -1)}<div><div class="kick">🎄 Моя ёлка</div><div class="tt">${n ? (n >= TOY.length ? 'Ёлка наряжена — звезда горит!' : 'Игрушек на ёлке: ' + n) : 'Пока без игрушек'}</div><div class="toys">${done.map(t => `<span>${t.i} ${esc(t.n)}</span>`).join('')}</div><div class="hint2">${n >= TOY.length ? 'Вы прошли всё — с наступающим!' : 'Пройдите задание — появится новая игрушка.'}</div></div></div>`;
     if (n > prev) setTimeout(() => hlop(n >= TOY.length ? '⭐ Звезда на вашей ёлке!' : '🎉 Новая игрушка на вашей ёлке!', done[n - 1] ? done[n - 1].n + ' — пройдено' : ''), 400);
